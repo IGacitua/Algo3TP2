@@ -134,4 +134,8 @@ public class Unit {
     public boolean canAttackFromWater() {
         return this.movement.canAttackFromWater();
     }
+    
+    public double getMovementRange() {
+    	return this.getMovementRange();
+    }
 }

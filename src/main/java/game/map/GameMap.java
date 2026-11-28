@@ -123,7 +123,7 @@ public class GameMap {
     }
 
     // For game UI later.
-    public List<Position> getReachablePositions(Position unitPosition, int radius) throws PositionOutOfBoundsException {
+    public List<Position> getReachablePositions(Position unitPosition, double radius) throws PositionOutOfBoundsException {
         Unit unit = getCellAt(unitPosition).peekUnit();
         if (unit == null) {
             return new ArrayList<>();
