@@ -18,7 +18,7 @@ import org.mockito.Mockito;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-public class AcidIntegrationTest {
+public class AcidDamageTest {
 
     private GameMap gameMap;
 

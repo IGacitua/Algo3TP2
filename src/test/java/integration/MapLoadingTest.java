@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-public class MapTests {
+public class MapLoadingTest {
 
     private final ElectricalNetwork mockNetwork = Mockito.mock(ElectricalNetwork.class);
 

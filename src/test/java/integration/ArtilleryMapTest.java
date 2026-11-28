@@ -8,33 +8,27 @@ import game.map.creation.InvalidMapFileException;
 import game.map.creation.MapImporter;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
-import game.units.Team;
 import game.units.Unit;
 import game.units.UnitFactory;
 import game.units.actions.UnitAction;
-import game.units.movement.Grounded;
-import game.units.weapons.Weapon;
-import game.units.weapons.mekWeapons.Artillery;
 import game.utils.FileHandler;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-public class ArtilleryMapIntegrationTest {
+public class ArtilleryMapTest {
 
     private static final String TEST_MAP_PATH = "src/test/resources/testMap2.txt";
 
     private ElectricalNetwork electricalNetwork;
     private GameMap map;
-    private Weapon artillery;
 
     @BeforeEach
     public void setUp() throws InvalidMapFileException {
         electricalNetwork = new ElectricalNetwork(5);
         MapImporter importer = new MapImporter(FileHandler.getInstance(), new CellFactory(electricalNetwork), Mockito.mock(UnitFactory.class));
         map = new GameMap(importer, TEST_MAP_PATH);
-        artillery = new Artillery();
     }
 
     @Test
@@ -45,15 +39,15 @@ public class ArtilleryMapIntegrationTest {
         Position eastUnitPosition = new Position(3, 2);
         Position eastExpectedPosition = new Position(4, 2);
 
-        Unit mecha = new Unit(Team.Player, artillery, 5, new Grounded(3));
-        Unit targetVek = new Unit(Team.Enemy, null, 5, new Grounded(2));
-        Unit eastVek = new Unit(Team.Enemy, null, 5, new Grounded(2));
+        Unit mech = UnitFactory.createArtilleryMek();
+        Unit targetVek = UnitFactory.createHopperVek();
+        Unit eastVek = UnitFactory.createHopperVek();
 
-        map.tryPlaceUnit(mecha, mechaPosition);
+        map.tryPlaceUnit(mech, mechaPosition);
         map.tryPlaceUnit(targetVek, targetPosition);
         map.tryPlaceUnit(eastVek, eastUnitPosition);
 
-        UnitAction action = mecha.getAttackAction(mechaPosition, targetPosition);
+        UnitAction action = mech.getAttackAction(mechaPosition, targetPosition);
 
         // Act
         action.tryExecute(map);
@@ -74,9 +68,9 @@ public class ArtilleryMapIntegrationTest {
         Position northUnitPosition = new Position(2, 1);
         Position northBuildingPosition = new Position(2, 0);
 
-        Unit mecha = new Unit(Team.Player, artillery, 5, new Grounded(3));
-        Unit targetVek = new Unit(Team.Enemy, null, 5, new Grounded(2));
-        Unit northVek = new Unit(Team.Enemy, null, 5, new Grounded(2));
+        Unit mecha = UnitFactory.createArtilleryMek();
+        Unit targetVek = UnitFactory.createHopperVek();
+        Unit northVek = UnitFactory.createHopperVek();
 
         map.tryPlaceUnit(mecha, mechaPosition);
         map.tryPlaceUnit(targetVek, targetPosition);

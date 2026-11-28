@@ -11,6 +11,7 @@ import game.units.Unit;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class GameMap {
 
@@ -53,9 +54,8 @@ public class GameMap {
         return getCellAt(position).hasUnit();
     }
 
-    public boolean hasUnitAt(Position position, Team team) throws PositionOutOfBoundsException {
-        Cell cell = getCellAt(position);
-        return cell.hasUnit((u) -> u.isInTeam(team));
+    public boolean hasUnitAt(Position position, Predicate<Unit> condition) {
+        return getCellAt(position).hasUnit(condition);
     }
 
     public void attackCell(Position target, int damage) throws PositionOutOfBoundsException {

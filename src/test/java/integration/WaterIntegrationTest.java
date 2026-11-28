@@ -9,12 +9,9 @@ import game.position.PositionOutOfBoundsException;
 import game.position.direction.East;
 import game.units.Team;
 import game.units.Unit;
+import game.units.UnitFactory;
 import game.units.actions.UnitAction;
-import game.units.movement.Flying;
 import game.units.movement.Grounded;
-import game.units.movement.Hover;
-import game.units.weapons.mekWeapons.Punch;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -48,7 +45,7 @@ public class WaterIntegrationTest {
     @Test
     public void testGroundedUnitPushedIntoWaterDies() throws Exception {
         // Arrange
-        Unit unit = new Unit(Team.Player, null, 3, new Grounded(1));
+        Unit unit = UnitFactory.createHopperVek();
         gameMap.tryPlaceUnit(unit, landPosition);
 
         // Act
@@ -61,7 +58,7 @@ public class WaterIntegrationTest {
     @Test
     public void testFlyingUnitPushedIntoWaterSurvives() {
         // Arrange
-        Unit unit = new Unit(Team.Player, null, 3, new Flying(1));
+        Unit unit = UnitFactory.createHornetVek();
         gameMap.tryPlaceUnit(unit, landPosition);
 
         // Act
@@ -69,7 +66,7 @@ public class WaterIntegrationTest {
 
         // Assert
         assertTrue(unit.isAlive());
-        assertEquals(3, unit.getHealth());
+        assertEquals(2, unit.getHealth());
         assertTrue(gameMap.hasUnitAt(waterPosition), "Flying unit should end up over the water");
         assertFalse(gameMap.hasUnitAt(landPosition), "Flying unit should have left its original position");
     }
@@ -77,7 +74,7 @@ public class WaterIntegrationTest {
     @Test
     public void testGroundedUnitCannotBePlacedOnWater() throws Exception {
         // Arrange
-        Unit unit = new Unit(Team.Player, null, 3, new Grounded(1));
+        Unit unit = UnitFactory.createHopperVek();
         gameMap.tryPlaceUnit(unit, landPosition);
 
         // Act
@@ -93,7 +90,7 @@ public class WaterIntegrationTest {
     @Test
     public void testMechInWaterCannotAttack() throws PositionOutOfBoundsException {
         // Arrange
-        Unit mech = new Unit(Team.Player, new Punch(), 3, new Hover(1));
+        Unit mech = UnitFactory.createCombatMek();
         Position targetPos = new Position(2, 0);
         Unit enemy = new Unit(Team.Enemy, null, 2, new Grounded(1));
 
