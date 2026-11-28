@@ -5,7 +5,7 @@ import game.map.GameMap;
 import game.map.cell.Cell;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
-import game.units.Team;
+import game.units.Unit;
 import game.units.behavior.enemy.EnemyBehavior;
 import game.units.behavior.player.PlayerBehavior;
 import game.units.weapons.Weapon;
@@ -37,7 +37,7 @@ public class AttackAction implements UnitAction {
         behavior.executeAttack(this, map);
     }
 
-    public void executeWith(EnemyBehavior behavior, GameMap map, AttackPlanner planner) throws PositionOutOfBoundsException {
-        behavior.announceAttack(origin, target, planner);
+    public void executeWith(EnemyBehavior behavior, Unit unit, GameMap map, AttackPlanner planner) throws PositionOutOfBoundsException {
+        behavior.announceAttack(unit, origin, target, planner);
     }
 }

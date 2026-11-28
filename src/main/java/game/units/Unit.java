@@ -18,8 +18,8 @@ public class Unit {
     private final Movement movement;
     private final Weapon weapon;
     private final Team team;
+    private final Behavior behavior;
 
-    private Behavior behavior;
     private boolean contaminated = false;
 
     public Unit(Team team, Weapon weapon, int maximumHealth, Movement movement) {
@@ -40,12 +40,8 @@ public class Unit {
 
     public void executePhase(Position origin, GameMap map, AttackPlanner planner) throws PositionOutOfBoundsException {
         if (behavior != null) {
-            behavior.executePhase(origin, map, planner);
+            behavior.executePhase(this, origin, map, planner);
         }
-    }
-
-    public void setBehavior(Behavior behavior) {
-        this.behavior = behavior;
     }
 
     // Team
@@ -137,7 +133,7 @@ public class Unit {
     }
     
     public double getMovementRange() {
-    	return this.getMovementRange();
+    	return this.movement.getMovementRange();
     }
     
     public List<Position> getTargetablePositions(GameMap map, Position origin) {

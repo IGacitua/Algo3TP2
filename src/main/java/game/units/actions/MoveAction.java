@@ -39,7 +39,7 @@ public class MoveAction implements UnitAction {
     }
 
     @Override
-    public void executeWith(EnemyBehavior behavior, GameMap map, AttackPlanner planner) throws PositionOutOfBoundsException {
+    public void executeWith(EnemyBehavior behavior, Unit unit, GameMap map, AttackPlanner planner) throws PositionOutOfBoundsException {
         tryExecute(map);
     }
 
