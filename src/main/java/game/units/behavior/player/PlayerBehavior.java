@@ -15,14 +15,6 @@ public class PlayerBehavior implements Behavior {
     private final TurnUndoTracker undoTracker;
     private TurnState state;
 
-    public PlayerBehavior() {
-        this(null, new TurnUndoTracker());
-    }
-
-    public PlayerBehavior(Unit unit) {
-        this(unit, new TurnUndoTracker());
-    }
-
     public PlayerBehavior(Unit unit, TurnUndoTracker undoTracker) throws IllegalArgumentException {
         if (undoTracker == null) {
             throw new IllegalArgumentException("Undo tracker cannot be null");
