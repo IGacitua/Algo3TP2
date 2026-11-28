@@ -1,15 +1,39 @@
 package game.units.weapons;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import game.map.GameMap;
 import game.position.Position;
 import game.position.direction.OrthogonalDirection;
+import game.position.direction.*;
 
 public abstract class LineWeapon implements Weapon {
+	
+	private static final OrthogonalDirection[] DIRECTIONS = {
+			new North(), new South(), new East(), new West()
+	};
 
     @Override
     public boolean attack(GameMap map, Position origin, Position target) {
         OrthogonalDirection fireDirection = origin.getDirectionTo(target);
         return fireAlongLine(map, origin, fireDirection);
+    }
+    
+    @Override
+    public List<Position> getTargetablePositions(GameMap map, Position origin) {
+    	List<Position> targets = new ArrayList<>();
+
+        for (OrthogonalDirection dir : DIRECTIONS) {
+            Position start = origin.getAdjacent(dir);
+            Position found = map.findFirstObstacle(start, dir);
+
+            if (found != null) {
+                targets.add(found);
+            }
+        }
+
+        return targets;
     }
 
     protected boolean fireAlongLine(GameMap map, Position origin, OrthogonalDirection fireDirection) {

@@ -1,5 +1,6 @@
 package game.units;
 
+import java.util.List;
 import game.core.AttackPlanner;
 import game.map.GameMap;
 import game.map.cell.Cell;
@@ -137,5 +138,9 @@ public class Unit {
     
     public double getMovementRange() {
     	return this.getMovementRange();
+    }
+    
+    public List<Position> getTargetablePositions(GameMap map, Position origin) {
+        return this.weapon.getTargetablePositions(map, origin);
     }
 }

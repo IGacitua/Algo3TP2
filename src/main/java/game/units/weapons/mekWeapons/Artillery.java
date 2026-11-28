@@ -1,5 +1,8 @@
 package game.units.weapons.mekWeapons;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import game.map.GameMap;
 import game.position.Position;
 import game.units.weapons.Weapon;
@@ -19,5 +22,11 @@ public class Artillery implements Weapon {
         map.pushAllAdjacent(target);
         return true;
     }
+
+	@Override
+	public List<Position> getTargetablePositions(GameMap map, Position origin) {
+		// TODO Auto-generated method stub
+		return new ArrayList<>();
+	}
 
 }
