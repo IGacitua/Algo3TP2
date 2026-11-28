@@ -5,7 +5,6 @@ import game.map.GameMap;
 import game.map.cell.Building;
 import game.map.cell.Cell;
 import game.map.creation.InvalidMapFileException;
-import game.map.creation.MapImporter;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
 import game.units.Unit;
@@ -31,10 +30,7 @@ public class MekWeaponsTest {
         }
         mockCells[1][3] = new Building(new Position(1, 3), Mockito.mock(ElectricalNetwork.class)); // Adjacent obstacle for artillery test
 
-        MapImporter mockMapImporter = Mockito.mock(MapImporter.class);
-        Mockito.when(mockMapImporter.importMap(Mockito.any(String.class))).thenReturn(mockCells);
-
-        gameMap = new GameMap(mockMapImporter, "");
+        gameMap = new GameMap(mockCells);
     }
 
     /*

@@ -6,7 +6,6 @@ import game.map.cell.Building;
 import game.map.cell.Cell;
 import game.map.cell.Mountain;
 import game.map.creation.InvalidMapFileException;
-import game.map.creation.MapImporter;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
 import game.position.direction.East;
@@ -27,21 +26,19 @@ public class PushCollisionTest {
     @BeforeEach
     public void setUp() throws InvalidMapFileException {
         electricalNetwork = Mockito.mock(ElectricalNetwork.class);
-        MapImporter mockMapImporter = Mockito.mock(MapImporter.class);
-        Cell[][] mockCells = new Cell[8][8];
+        Cell[][] cells = new Cell[8][8];
         for (int x = 0; x < 8; x++) {
             for (int y = 0; y < 8; y++) {
-                mockCells[x][y] = new Cell(new Position(x, y));
+                cells[x][y] = new Cell(new Position(x, y));
             }
         }
 
         building = new Building(new Position(3, 2), electricalNetwork);
 
-        mockCells[3][2] = building;
-        mockCells[5][2] = new Mountain(new Position(5, 2));
+        cells[3][2] = building;
+        cells[5][2] = new Mountain(new Position(5, 2));
 
-        Mockito.when(mockMapImporter.importMap(Mockito.any(String.class))).thenReturn(mockCells);
-        gameMap = new GameMap(mockMapImporter, "");
+        gameMap = new GameMap(cells);
     }
 
     @Test
@@ -143,7 +140,6 @@ public class PushCollisionTest {
         Position targetBuildingPosition = new Position(4, 2);
         Building targetBuilding = new Building(targetBuildingPosition, realNetwork);
 
-        MapImporter mockMapImporter = Mockito.mock(MapImporter.class);
         Cell[][] cells = new Cell[8][8];
         for (int x = 0; x < 8; x++) {
             for (int y = 0; y < 8; y++) {
@@ -151,9 +147,8 @@ public class PushCollisionTest {
             }
         }
         cells[4][2] = targetBuilding;
-        Mockito.when(mockMapImporter.importMap(Mockito.any(String.class))).thenReturn(cells);
 
-        GameMap mapWithRealNetwork = new GameMap(mockMapImporter, "");
+        GameMap mapWithRealNetwork = new GameMap(cells);
         int initialPower = realNetwork.getPower();
 
         // Act

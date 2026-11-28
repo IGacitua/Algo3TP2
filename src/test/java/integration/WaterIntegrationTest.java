@@ -3,7 +3,6 @@ package integration;
 import game.map.GameMap;
 import game.map.cell.Cell;
 import game.map.cell.Water;
-import game.map.creation.MapImporter;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
 import game.position.direction.East;
@@ -14,7 +13,6 @@ import game.units.actions.UnitAction;
 import game.units.movement.Grounded;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -27,8 +25,6 @@ public class WaterIntegrationTest {
 
     @BeforeEach
     public void setUp() {
-        MapImporter importer = Mockito.mock(MapImporter.class);
-
         Cell[][] cells = new Cell[5][5];
         for (int x = 0; x < 5; x++) {
             for (int y = 0; y < 5; y++) {
@@ -37,9 +33,8 @@ public class WaterIntegrationTest {
         }
         cells[1][0] = new Water(waterPosition);
 
-        Mockito.when(importer.importMap(Mockito.anyString())).thenReturn(cells);
 
-        gameMap = new GameMap(importer, "");
+        gameMap = new GameMap(cells);
     }
 
     @Test

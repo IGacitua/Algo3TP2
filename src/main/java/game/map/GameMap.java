@@ -1,8 +1,6 @@
 package game.map;
 
 import game.map.cell.Cell;
-import game.map.creation.InvalidMapFileException;
-import game.map.creation.MapImporter;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
 import game.position.direction.*;
@@ -20,8 +18,8 @@ public class GameMap {
 
     private final CellGrid grid;
 
-    public GameMap(MapImporter importer, String mapFilePath) throws InvalidMapFileException {
-        this.grid = new CellGrid(importer.importMap(mapFilePath));
+    public GameMap(Cell[][] cells) {
+        this.grid = new CellGrid(cells);
     }
 
     // Cell Access

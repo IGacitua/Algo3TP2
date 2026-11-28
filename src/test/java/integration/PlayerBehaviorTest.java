@@ -3,7 +3,6 @@ package integration;
 import game.map.GameMap;
 import game.map.cell.Cell;
 import game.map.creation.InvalidMapFileException;
-import game.map.creation.MapImporter;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
 import game.units.Team;
@@ -30,16 +29,14 @@ public class PlayerBehaviorTest {
 
     @BeforeEach
     public void setUp() throws InvalidMapFileException, PositionOutOfBoundsException {
-        MapImporter mockMapImporter = Mockito.mock(MapImporter.class);
-        Cell[][] mockCells = new Cell[8][8];
+        Cell[][] cells = new Cell[8][8];
         for (int x = 0; x < 8; x++) {
             for (int y = 0; y < 8; y++) {
-                mockCells[x][y] = new Cell(new Position(x, y));
+                cells[x][y] = new Cell(new Position(x, y));
             }
         }
-        Mockito.when(mockMapImporter.importMap(Mockito.any(String.class))).thenReturn(mockCells);
-
-        this.gameMap = new GameMap(mockMapImporter, "");
+        
+        this.gameMap = new GameMap(cells);
         this.undoTracker = new TurnUndoTracker();
 
         this.origin = new Position(0, 0);

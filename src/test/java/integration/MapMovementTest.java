@@ -30,7 +30,7 @@ public class MapMovementTest {
         MapImporter mapImporter = new MapImporter(fileHandler, cellFactory, Mockito.mock(UnitFactory.class));
 
         String mapPath = "src/test/resources/testMap1.txt";
-        map = new GameMap(mapImporter, mapPath);
+        map = mapImporter.importMap(mapPath);
 
         unit = UnitFactory.createCombatMek();
         map.tryPlaceUnit(unit, startingPosition);

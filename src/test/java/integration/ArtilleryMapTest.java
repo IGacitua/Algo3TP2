@@ -28,7 +28,7 @@ public class ArtilleryMapTest {
     public void setUp() throws InvalidMapFileException {
         electricalNetwork = new ElectricalNetwork(5);
         MapImporter importer = new MapImporter(FileHandler.getInstance(), new CellFactory(electricalNetwork), Mockito.mock(UnitFactory.class));
-        map = new GameMap(importer, TEST_MAP_PATH);
+        map = importer.importMap(TEST_MAP_PATH);
     }
 
     @Test
