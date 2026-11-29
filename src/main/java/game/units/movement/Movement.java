@@ -33,4 +33,8 @@ public abstract class Movement {
     public abstract boolean diesOnWater();
 
     public abstract boolean canAttackFromWater();
+    
+    public double getMovementRange() {
+    	return this.current;
+    }
 }

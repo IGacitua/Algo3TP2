@@ -9,9 +9,9 @@ Entrega 2:
   Avispón no se contamine.
 - [x] Verificar que la Luciérnaga contamine a la unidad que impacta y que la contaminación no se acumule.
 - [X] Verificar que al deshacer el movimiento de un Mech que terminó sobre Ácido, el Mech deje de estar Contaminado.
-- [ ] Verificar que cada Vek anuncie su ataque en la Fase Vek y que se ejecute en la Fase de Resolución, en el orden
+- [X] Verificar que cada Vek anuncie su ataque en la Fase Vek y que se ejecute en la Fase de Resolución, en el orden
   anunciado.
-- [ ] Verificar que al empujar a un Vek su ataque anunciado se desplace con él, y que si queda apuntando a otro Vek, lo
+- [X] Verificar que al empujar a un Vek su ataque anunciado se desplace con él, y que si queda apuntando a otro Vek, lo
   dañe.
 - [ ] Verificar que la IA de los Vek aplique las reglas de prioridad en orden.
 - [ ] Verificar que una unidad sobre la casilla de emergencia bloquee la aparición del nuevo Vek y reciba 1 de daño.

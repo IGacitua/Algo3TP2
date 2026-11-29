@@ -1,6 +1,8 @@
 package game.units.behavior.player;
 
+import game.core.AttackPlanner;
 import game.map.GameMap;
+import game.position.Position;
 import game.position.PositionOutOfBoundsException;
 import game.units.Unit;
 import game.units.actions.AttackAction;
@@ -11,21 +13,23 @@ import game.units.behavior.player.state.ReadyState;
 import game.units.behavior.player.state.TurnState;
 
 public class PlayerBehavior implements Behavior {
-    private final Unit unit; // TODO: Usar para validar condiciones de la unidad, como si sigue vivo, puede atacar, etc.
     private final TurnUndoTracker undoTracker;
     private TurnState state;
 
-    public PlayerBehavior(Unit unit, TurnUndoTracker undoTracker) throws IllegalArgumentException {
+    public PlayerBehavior() {
+        this(new TurnUndoTracker());
+    }
+
+    public PlayerBehavior(TurnUndoTracker undoTracker) throws IllegalArgumentException {
         if (undoTracker == null) {
             throw new IllegalArgumentException("Undo tracker cannot be null");
         }
-        this.unit = unit;
         this.undoTracker = undoTracker;
         this.state = new ReadyState();
     }
 
     @Override
-    public void executePhase(GameMap map) {
+    public void executePhase(Unit unit, Position origin, GameMap map, AttackPlanner planner) throws PositionOutOfBoundsException {
         // Resetea el estado al inicio del turno
         this.state = new ReadyState();
         this.undoTracker.reset();

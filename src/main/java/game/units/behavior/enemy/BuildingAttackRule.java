@@ -1,6 +1,7 @@
 package game.units.behavior.enemy;
 
 import game.map.GameMap;
+import game.map.cell.Cell;
 import game.position.Position;
 import game.units.Unit;
 import game.units.actions.UnitAction;
@@ -10,36 +11,39 @@ import java.util.List;
 
 public class BuildingAttackRule implements BehaviorRules {
     @Override
-    public List<UnitAction> evaluate(Unit unit, GameMap map) {
-        List<UnitAction> bestPlan = new ArrayList<>();
+    public List<UnitAction> evaluate(Unit unit, Position unitPosition, GameMap map) {
+    	
+    	List<Position> positions = new ArrayList<>(map.getReachablePositions(unitPosition, unit.getMovementRange()));
+    	if (!positions.contains(unitPosition)) {
+    	    positions.add(unitPosition);
+    	}
         Position bestPos = null;
-
-        try {
-            // TODO! (See ApproachingBuildingRule)
-            /*
-            for (Position pos : map.getReachablePositions(unit.getPosition())) {
-                List<UnitAction> plan = unit.planBuildingAttackFrom(, pos, map);
-
-                if (!plan.isEmpty()) {
-                    // Si es el primer plan válido, o si gana en el desempate (menor Y, menor X)
-                    if (bestPos == null || pos.isCloserToOrigin(bestPos)) {
-                        bestPlan = plan;
-                        bestPos = pos;
-                    }
-                }
-            }*/
-
-        } catch (Exception e) {
-            throw new RuntimeException(e); // TODO: Delete once we un-comment below.
+        Position bestTarget = null;
+        
+        for (Position pos : positions) {
+        	List<Position> targets = unit.getTargetablePositions(map, pos);
+        	
+        	for (Position target : targets) {
+        		Cell cell = map.getCellAt(target);
+        		if (cell.isVekTarget() && cell.canDamage()) {
+        			if (bestPos == null || pos.isCloserToOrigin(bestPos)) {
+        				bestPos = pos;
+        				bestTarget = target;
+        			} else if (pos.equals(bestPos) && target.isCloserToOrigin(bestTarget)) {
+        				bestTarget = target;
+        			}
+        		}
+        	}
         }
-        //catch (PositionOutOfBoundsException e) {
-        //    throw new RuntimeException(e); // TODO: handle properly
-        //}
-
-        if (bestPlan.isEmpty()) {
-            return null;
-        } else {
-            return bestPlan;
+        if (bestPos == null) {
+        	return null;
         }
+        
+        List<UnitAction> bestPlan = new ArrayList<>();
+        if (!bestPos.equals(unitPosition)) {
+        	bestPlan.add(unit.getMovementAction(unitPosition, bestPos));
+        }
+        bestPlan.add(unit.getAttackAction(bestPos, bestTarget));
+        return bestPlan;
     }
 }

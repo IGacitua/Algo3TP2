@@ -5,17 +5,13 @@ import game.map.cell.Cell;
 import game.map.creation.InvalidMapFileException;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
-import game.units.Team;
 import game.units.Unit;
 import game.units.UnitFactory;
 import game.units.actions.UnitAction;
 import game.units.behavior.player.PlayerBehavior;
 import game.units.behavior.player.TurnUndoTracker;
-import game.units.movement.Grounded;
-import game.units.weapons.Weapon;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -45,7 +41,7 @@ public class PlayerBehaviorTest {
             fail("Failed to place combat mech on the map");
         }
 
-        this.player = new PlayerBehavior(this.combatMech, this.undoTracker);
+        this.player = new PlayerBehavior(this.undoTracker);
     }
 
     @Test
@@ -141,7 +137,7 @@ public class PlayerBehaviorTest {
     public void mechCannotMoveAfterAttacking() throws IllegalStateException {
         // Arrange
         Position moveDestination = new Position(0, 1);
-        Position attackedPosition = new Position(1, 0);
+        Position attackedPosition = new Position(0, 1);
 
         // Act
         UnitAction attackAction = this.combatMech.getAttackAction(this.origin, attackedPosition);
@@ -161,10 +157,10 @@ public class PlayerBehaviorTest {
     public void twoMechsShareSingleUndoPerTurn() throws PositionOutOfBoundsException {
         // Arrange
         Position secondMechOrigin = new Position(1, 0);
-        Unit secondMech = new Unit(Team.Player, Mockito.mock(Weapon.class), 5, new Grounded(1));
+        Unit secondMech = UnitFactory.createCombatMek();
         this.gameMap.tryPlaceUnit(secondMech, secondMechOrigin);
 
-        PlayerBehavior secondPlayer = new PlayerBehavior(secondMech, this.undoTracker);
+        PlayerBehavior secondPlayer = new PlayerBehavior(this.undoTracker);
 
         Position firstMechMoveDestination = new Position(0, 1);
         Position secondMechMoveDestination = new Position(1, 1);

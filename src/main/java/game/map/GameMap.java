@@ -121,7 +121,7 @@ public class GameMap {
     }
 
     // For game UI later.
-    public List<Position> getReachablePositions(Position unitPosition, int radius) throws PositionOutOfBoundsException {
+    public List<Position> getReachablePositions(Position unitPosition, double radius) throws PositionOutOfBoundsException {
         Unit unit = getCellAt(unitPosition).peekUnit();
         if (unit == null) {
             return new ArrayList<>();
@@ -140,5 +140,9 @@ public class GameMap {
     public Position findFirstObstacle(Position origin, OrthogonalDirection direction) {
         // isFull() es necesario por celdas que 'bloquean' sin tener unidades.
         return grid.firstCellInLine(origin, direction, GameMap::isObstacle);
+    }
+
+    public List<OccupiedCell> getOccupiedCells() {
+        return grid.getOccupiedCells();
     }
 }

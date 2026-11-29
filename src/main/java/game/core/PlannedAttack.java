@@ -1,0 +1,36 @@
+package game.core;
+
+import game.map.GameMap;
+import game.position.Position;
+import game.position.PositionOutOfBoundsException;
+import game.units.Unit;
+
+public class PlannedAttack {
+    private final Unit attacker;
+    private final Position origin; 
+    private final int dx;
+    private final int dy;
+    
+    public PlannedAttack(Unit attacker, Position origin, Position target) {
+        this.attacker = attacker;
+        this.origin = origin;
+        this.dx = target.getX() - origin.getX();
+        this.dy = target.getY() - origin.getY();
+    }
+
+    public Unit getAttacker() {
+        return attacker;
+    }
+
+    public Position getOrigin() {
+        return this.origin;
+    }
+
+    public void executeFrom(Position currentPosition, GameMap map) throws PositionOutOfBoundsException {
+        if (!attacker.isAlive() || currentPosition == null) {
+            return;
+        }
+        Position currentTarget = currentPosition.getMoved(dx, dy);
+        attacker.getAttackAction(currentPosition, currentTarget).tryExecute(map);
+    }
+}

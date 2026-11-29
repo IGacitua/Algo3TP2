@@ -105,7 +105,7 @@ public class AcidDamageTest {
         Position origin = new Position(1, 0);
         Position destination = new Position(0, 0);
 
-        PlayerBehavior player = new PlayerBehavior(mech, new TurnUndoTracker());
+        PlayerBehavior player = new PlayerBehavior(new TurnUndoTracker());
 
         gameMap.tryPlaceUnit(mech, origin);
         UnitAction moveAction = mech.getMovementAction(origin, destination);
