@@ -1,5 +1,6 @@
 package game.map.creation;
 
+import game.map.cell.Cell;
 import game.position.Position;
 import game.units.UnitFactory;
 import game.utils.FileHandler;
@@ -23,14 +24,13 @@ public class MapImporterTest {
         MapImporter mapImporter = new MapImporter(fileHandler, cellFactory, unitFactory);
 
         // Act & Assert
-
         Assertions.assertThrows(NoMapFileException.class, () -> mapImporter.importMap("nonexistent_file.txt"));
     }
 
     @Test
-    public void testInvalidMapFileThrowsInvalidMapFileException() throws IOException {
+    public void testInconsistentColumnsThrowsInvalidMapFileException() throws IOException {
         // Arrange
-        String map = "A B C" + "\n" + "D E";
+        String map = "#\n" + "A B C\n" + "D E\n" + "#";
         FileHandler fileHandler = Mockito.mock(FileHandler.class);
         Mockito.when(fileHandler.readFile(Mockito.anyString()))
                 .thenReturn(map);
@@ -60,13 +60,80 @@ public class MapImporterTest {
     }
 
     @Test
-    public void validMapFileCallsWithCorrectIdsAndPositionsA() throws IOException, InvalidMapFileException {
+    public void testMissingOpeningDelimiterThrowsInvalidMapFileException() throws IOException {
         // Arrange
-        String map = "A B C";
+        String map = "A B C\n" + "#";
         FileHandler fileHandler = Mockito.mock(FileHandler.class);
         Mockito.when(fileHandler.readFile(Mockito.anyString()))
                 .thenReturn(map);
         CellFactory cellFactory = Mockito.mock(CellFactory.class);
+        UnitFactory unitFactory = Mockito.mock(UnitFactory.class);
+
+        MapImporter mapImporter = new MapImporter(fileHandler, cellFactory, unitFactory);
+
+        // Act & Assert
+        Assertions.assertThrows(InvalidMapFileException.class, () -> mapImporter.importMap("no_opening.txt"));
+    }
+
+    @Test
+    public void testMissingClosingDelimiterThrowsInvalidMapFileException() throws IOException {
+        // Arrange
+        String map = "#\n" + "A B C";
+        FileHandler fileHandler = Mockito.mock(FileHandler.class);
+        Mockito.when(fileHandler.readFile(Mockito.anyString()))
+                .thenReturn(map);
+        CellFactory cellFactory = Mockito.mock(CellFactory.class);
+        UnitFactory unitFactory = Mockito.mock(UnitFactory.class);
+
+        MapImporter mapImporter = new MapImporter(fileHandler, cellFactory, unitFactory);
+
+        // Act & Assert
+        Assertions.assertThrows(InvalidMapFileException.class, () -> mapImporter.importMap("no_closing.txt"));
+    }
+
+    @Test
+    public void testEmptyCellSectionThrowsInvalidMapFileException() throws IOException {
+        // Arrange
+        String map = "#\n" + "#";
+        FileHandler fileHandler = Mockito.mock(FileHandler.class);
+        Mockito.when(fileHandler.readFile(Mockito.anyString())).thenReturn(map);
+        CellFactory cellFactory = Mockito.mock(CellFactory.class);
+        UnitFactory unitFactory = Mockito.mock(UnitFactory.class);
+
+        MapImporter mapImporter = new MapImporter(fileHandler, cellFactory, unitFactory);
+
+        // Act & Assert
+        Assertions.assertThrows(InvalidMapFileException.class, () -> mapImporter.importMap("no_cells.txt"));
+    }
+
+    @Test
+    public void testMalformedUnitLineThrowsInvalidMapFileException() throws IOException {
+        // Arrange
+        String map = "#\n" + "A B C\n" + "#\n" + "1;1 M_COM";
+        FileHandler fileHandler = Mockito.mock(FileHandler.class);
+        Mockito.when(fileHandler.readFile(Mockito.anyString()))
+                .thenReturn(map);
+        CellFactory cellFactory = Mockito.mock(CellFactory.class);
+        Mockito.when(cellFactory.createFromId(Mockito.anyString(), Mockito.any(Position.class)))
+                .thenReturn(Mockito.mock(Cell.class));
+        UnitFactory unitFactory = Mockito.mock(UnitFactory.class);
+
+        MapImporter mapImporter = new MapImporter(fileHandler, cellFactory, unitFactory);
+
+        // Act & Assert
+        Assertions.assertThrows(InvalidMapFileException.class, () -> mapImporter.importMap("bad_unit.txt"));
+    }
+
+    @Test
+    public void validMapFileCallsWithCorrectIdsAndPositionsA() throws IOException {
+        // Arrange
+        String map = "#\n" + "A B C\n" + "#";
+        FileHandler fileHandler = Mockito.mock(FileHandler.class);
+        Mockito.when(fileHandler.readFile(Mockito.anyString()))
+                .thenReturn(map);
+        CellFactory cellFactory = Mockito.mock(CellFactory.class);
+        Mockito.when(cellFactory.createFromId(Mockito.anyString(), Mockito.any(Position.class)))
+                .thenReturn(Mockito.mock(Cell.class));
         UnitFactory unitFactory = Mockito.mock(UnitFactory.class);
 
         MapImporter mapImporter = new MapImporter(fileHandler, cellFactory, unitFactory);
@@ -81,16 +148,19 @@ public class MapImporterTest {
     }
 
     @Test
-    public void validMapFileCallsWithCorrectIdsAndPositionsB() throws IOException, InvalidMapFileException {
+    public void validMapFileCallsWithCorrectIdsAndPositionsB() throws IOException {
         // Arrange
-        String map = "A B C" + "\n" + "D E F";
+        String map = "#\n" + "A B C \n" + "D E F\n" + "#";
         FileHandler fileHandler = Mockito.mock(FileHandler.class);
         Mockito.when(fileHandler.readFile(Mockito.anyString()))
                 .thenReturn(map);
         CellFactory cellFactory = Mockito.mock(CellFactory.class);
+        Mockito.when(cellFactory.createFromId(Mockito.anyString(), Mockito.any(Position.class)))
+                .thenReturn(Mockito.mock(Cell.class));
         UnitFactory unitFactory = Mockito.mock(UnitFactory.class);
 
         MapImporter mapImporter = new MapImporter(fileHandler, cellFactory, unitFactory);
+
         // Act
         Assertions.assertDoesNotThrow(() -> mapImporter.importMap("valid_map.txt"));
 

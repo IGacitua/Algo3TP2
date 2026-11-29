@@ -5,18 +5,16 @@ import game.map.GameMap;
 import game.map.creation.CellFactory;
 import game.map.creation.MapImporter;
 import game.position.Position;
-import game.units.Team;
 import game.units.Unit;
 import game.units.UnitFactory;
 import game.units.actions.UnitAction;
-import game.units.movement.Grounded;
 import game.utils.FileHandler;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-public class MovementIntegrationTest {
+public class MapMovementTest {
 
     private final Position startingPosition = new Position(3, 3);
 
@@ -32,9 +30,9 @@ public class MovementIntegrationTest {
         MapImporter mapImporter = new MapImporter(fileHandler, cellFactory, Mockito.mock(UnitFactory.class));
 
         String mapPath = "src/test/resources/testMap1.txt";
-        map = new GameMap(mapImporter, mapPath);
+        map = mapImporter.importMap(mapPath);
 
-        unit = new Unit(Team.Player, null, 10, new Grounded(3));
+        unit = UnitFactory.createCombatMek();
         map.tryPlaceUnit(unit, startingPosition);
     }
 

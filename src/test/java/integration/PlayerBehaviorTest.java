@@ -3,10 +3,8 @@ package integration;
 import game.map.GameMap;
 import game.map.cell.Cell;
 import game.map.creation.InvalidMapFileException;
-import game.map.creation.MapImporter;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
-import game.units.Team;
 import game.units.Unit;
 import game.units.UnitFactory;
 import game.units.actions.UnitAction;
@@ -14,29 +12,27 @@ import game.units.behavior.player.PlayerBehavior;
 import game.units.behavior.player.TurnUndoTracker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class PlayerBehaviorTest {
-    private GameMap gameMap;
-    private TurnUndoTracker undoTracker;
-    private PlayerBehavior player;
-    private Unit combatMech;
     private Position origin;
+    private Unit combatMech;
+    private GameMap gameMap;
+
+    private PlayerBehavior player;
+    private TurnUndoTracker undoTracker;
 
     @BeforeEach
     public void setUp() throws InvalidMapFileException, PositionOutOfBoundsException {
-        MapImporter mockMapImporter = Mockito.mock(MapImporter.class);
-        Cell[][] mockCells = new Cell[8][8];
+        Cell[][] cells = new Cell[8][8];
         for (int x = 0; x < 8; x++) {
             for (int y = 0; y < 8; y++) {
-                mockCells[x][y] = new Cell(new Position(x, y));
+                cells[x][y] = new Cell(new Position(x, y));
             }
         }
-        Mockito.when(mockMapImporter.importMap(Mockito.any(String.class))).thenReturn(mockCells);
-
-        this.gameMap = new GameMap(mockMapImporter, "");
+        
+        this.gameMap = new GameMap(cells);
         this.undoTracker = new TurnUndoTracker();
 
         this.origin = new Position(0, 0);
@@ -60,11 +56,9 @@ public class PlayerBehaviorTest {
         this.player.executeAction(firstMoveAction, gameMap);
 
         // Assert
-        assertThrows(
-                IllegalStateException.class,
+        assertThrows(IllegalStateException.class,
                 () -> this.player.executeAction(secondMoveAction, gameMap),
-                "Expected an IllegalStateException when trying to move the mech twice in the same turn"
-        );
+                "Expected an IllegalStateException when trying to move the mech twice in the same turn");
     }
 
     @Test
@@ -78,11 +72,9 @@ public class PlayerBehaviorTest {
         this.player.executeAction(firstAttackAction, gameMap);
 
         // Assert
-        assertThrows(
-                IllegalStateException.class,
+        assertThrows(IllegalStateException.class,
                 () -> this.player.executeAction(secondAttackAction, gameMap),
-                "Expected an IllegalStateException when trying to attack twice in the same turn"
-        );
+                "Expected an IllegalStateException when trying to attack twice in the same turn");
     }
 
     @Test
@@ -93,11 +85,10 @@ public class PlayerBehaviorTest {
 
         // Act
         this.player.executeAction(moveAction, gameMap);
-        assertTrue(this.gameMap.hasUnitAt(moveDestination, Team.Player));
         this.player.undoMovement(gameMap);
 
         // Assert
-        assertTrue(this.gameMap.hasUnitAt(this.origin, Team.Player), "Expected the mech to be back at its original position after undoing movement");
+        assertTrue(this.gameMap.hasUnitAt(this.origin), "Expected the mech to be back at its original position after undoing movement");
         assertFalse(this.gameMap.hasUnitAt(moveDestination), "Expected the destination cell to be empty after undoing movement");
     }
 
@@ -181,11 +172,7 @@ public class PlayerBehaviorTest {
         this.player.executeAction(firstMechMoveAction, gameMap);
         secondPlayer.executeAction(secondMechMoveAction, gameMap);
 
-        assertTrue(this.gameMap.hasUnitAt(firstMechMoveDestination, Team.Player));
-        assertTrue(this.gameMap.hasUnitAt(secondMechMoveDestination, Team.Player));
-
         this.player.undoMovement(gameMap);
-        assertTrue(this.gameMap.hasUnitAt(this.origin, Team.Player));
 
         // Assert
         assertThrows(

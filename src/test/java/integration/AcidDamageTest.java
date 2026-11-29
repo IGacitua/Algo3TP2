@@ -3,7 +3,6 @@ package integration;
 import game.map.GameMap;
 import game.map.cell.Acid;
 import game.map.cell.Cell;
-import game.map.creation.MapImporter;
 import game.position.Position;
 import game.position.direction.West;
 import game.units.Unit;
@@ -13,27 +12,21 @@ import game.units.behavior.player.PlayerBehavior;
 import game.units.behavior.player.TurnUndoTracker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-public class AcidIntegrationTest {
+public class AcidDamageTest {
 
     private GameMap gameMap;
 
     @BeforeEach
     public void setUp() {
-        MapImporter importer = Mockito.mock(MapImporter.class);
-
         Cell[][] cells = createCells();
         Position acidPosition = new Position(0, 0);
         cells[acidPosition.getX()][acidPosition.getY()] = new Acid(acidPosition);
 
-        Mockito.when(importer.importMap(Mockito.anyString()))
-                .thenReturn(cells);
-
-        gameMap = new GameMap(importer, "");
+        gameMap = new GameMap(cells);
     }
 
     private Cell[][] createCells() {

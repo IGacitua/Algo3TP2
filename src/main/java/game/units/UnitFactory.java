@@ -1,8 +1,6 @@
 package game.units;
 
-import game.map.GameMap;
 import game.map.creation.InvalidMapFileException;
-import game.position.Position;
 import game.units.behavior.enemy.EnemyBehavior;
 import game.units.behavior.player.PlayerBehavior;
 import game.units.movement.Flying;
@@ -70,7 +68,7 @@ public class UnitFactory {
 
     // Creation
 
-    public Unit createUnitAt(String unitID, GameMap map, Position position) {
+    public Unit createUnit(String unitID) {
         Unit unit = null;
 
         if (unitID.equals(MEK_COMBAT)) {
@@ -96,7 +94,6 @@ public class UnitFactory {
             throw new InvalidMapFileException("Invalid unit ID: " + unitID);
         }
 
-        map.tryPlaceUnit(unit, position);
         return unit;
     }
 }

@@ -31,7 +31,7 @@ public class BattleManager {
         CellFactory cellFactory = new CellFactory(electricalNetwork);
         UnitFactory unitFactory = new UnitFactory();
         MapImporter importer = new MapImporter(fileHandler, cellFactory, unitFactory);
-        battleMap = new GameMap(importer, MAP_FILE_PATH);
+        battleMap = importer.importMap(MAP_FILE_PATH);
     }
 
     private void initializeNetwork() {

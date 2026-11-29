@@ -5,24 +5,18 @@ import game.map.GameMap;
 import game.map.cell.Building;
 import game.map.cell.Cell;
 import game.map.creation.InvalidMapFileException;
-import game.map.creation.MapImporter;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
-import game.units.Team;
 import game.units.Unit;
+import game.units.UnitFactory;
 import game.units.actions.UnitAction;
-import game.units.movement.Grounded;
-import game.units.weapons.Weapon;
-import game.units.weapons.mekWeapons.Artillery;
-import game.units.weapons.mekWeapons.Cannon;
-import game.units.weapons.mekWeapons.Punch;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class SquadWeaponsIntegrationTest {
+public class MekWeaponsTest {
 
     private GameMap gameMap;
 
@@ -36,10 +30,7 @@ public class SquadWeaponsIntegrationTest {
         }
         mockCells[1][3] = new Building(new Position(1, 3), Mockito.mock(ElectricalNetwork.class)); // Adjacent obstacle for artillery test
 
-        MapImporter mockMapImporter = Mockito.mock(MapImporter.class);
-        Mockito.when(mockMapImporter.importMap(Mockito.any(String.class))).thenReturn(mockCells);
-
-        gameMap = new GameMap(mockMapImporter, "");
+        gameMap = new GameMap(mockCells);
     }
 
     /*
@@ -49,13 +40,12 @@ public class SquadWeaponsIntegrationTest {
     @Test
     public void punchDealsTwoDamageToAdjacentUnitAndPushesItOneTileInHitDirection() throws PositionOutOfBoundsException {
         // Arrange
-        Weapon punch = new Punch();
         Position mechPosition = new Position(2, 2);
         Position targetPosition = new Position(2, 3);
         Position pushedPosition = new Position(2, 4);
 
-        Unit combatMech = new Unit(Team.Player, punch, 3, new Grounded(3));
-        Unit targetVek = new Unit(Team.Player, null, 3, new Grounded(3));
+        Unit combatMech = UnitFactory.createCombatMek();
+        Unit targetVek = UnitFactory.createFireflyVek();
         gameMap.tryPlaceUnit(combatMech, mechPosition);
         gameMap.tryPlaceUnit(targetVek, targetPosition);
 
@@ -79,17 +69,15 @@ public class SquadWeaponsIntegrationTest {
     @Test
     public void cannonHitsFirstUnitOrObstacleInStraightLineAndDoesNotHitBehind() throws PositionOutOfBoundsException {
         // Arrange
-        Weapon cannon = new Cannon();
-
         Position mechPosition = new Position(2, 1);
         Position firstVekPosition = new Position(2, 3);
         Position secondVekPosition = new Position(2, 5);
 
         Position aimPosition = new Position(2, 6);
 
-        Unit mech = new Unit(Team.Player, cannon, 3, new Grounded(3));
-        Unit firstVek = new Unit(Team.Player, null, 3, new Grounded(3));
-        Unit secondVek = new Unit(Team.Player, null, 3, new Grounded(3));
+        Unit mech = UnitFactory.createCannonMek();
+        Unit firstVek = UnitFactory.createFireflyVek();
+        Unit secondVek = UnitFactory.createFireflyVek();
 
         assertTrue(gameMap.tryPlaceUnit(mech, mechPosition), "Should have been able to place cannon mech.");
         assertTrue(gameMap.tryPlaceUnit(firstVek, firstVekPosition), "Should have been able to place first vek.");
@@ -115,11 +103,10 @@ public class SquadWeaponsIntegrationTest {
     @Test
     public void cannonReturnsFalseWhenNoObstacleOrUnitIsHitBeforeMapEdge() throws PositionOutOfBoundsException {
         // Arrange
-        Weapon cannon = new Cannon();
         Position mechPosition = new Position(4, 4);
         Position aimPosition = new Position(4, 5);
 
-        Unit cannonMech = new Unit(Team.Player, cannon, 5, new Grounded(3));
+        Unit cannonMech = UnitFactory.createCannonMek();
         gameMap.tryPlaceUnit(cannonMech, mechPosition);
 
         UnitAction cannonAttack = cannonMech.getAttackAction(mechPosition, aimPosition);
@@ -139,7 +126,6 @@ public class SquadWeaponsIntegrationTest {
     @Test
     public void artilleryAttacksOverObstaclesCannotTargetAdjacentTilesAndPushesFourAdjacentUnits() throws PositionOutOfBoundsException {
         // Arrange
-        Weapon artillery = new Artillery();
         Position mechPosition = new Position(0, 3);
         Position adjacentObstaclePosition = new Position(1, 3);
         Position targetPosition = new Position(4, 3);
@@ -154,12 +140,12 @@ public class SquadWeaponsIntegrationTest {
         Position eastPushedPosition = new Position(6, 3);
         Position westPushedPosition = new Position(2, 3);
 
-        Unit artilleryMech = new Unit(Team.Player, artillery, 3, new Grounded(3));
-        Unit centerVek = new Unit(Team.Player, null, 3, new Grounded(3));
-        Unit northVek = new Unit(Team.Player, null, 3, new Grounded(3));
-        Unit southVek = new Unit(Team.Player, null, 3, new Grounded(3));
-        Unit eastVek = new Unit(Team.Player, null, 3, new Grounded(3));
-        Unit westVek = new Unit(Team.Player, null, 3, new Grounded(3));
+        Unit artilleryMech = UnitFactory.createArtilleryMek();
+        Unit centerVek = UnitFactory.createFireflyVek();
+        Unit northVek = UnitFactory.createFireflyVek();
+        Unit southVek = UnitFactory.createFireflyVek();
+        Unit eastVek = UnitFactory.createFireflyVek();
+        Unit westVek = UnitFactory.createFireflyVek();
 
         gameMap.tryPlaceUnit(artilleryMech, mechPosition);
         gameMap.tryPlaceUnit(centerVek, targetPosition);

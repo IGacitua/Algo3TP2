@@ -15,10 +15,6 @@ public class MoveAction implements UnitAction {
     private final Position destination;
     private boolean wasCleanBeforeMove = false;
 
-    public MoveAction(Position origin, Position destination) {
-        this(null, origin, destination);
-    }
-
     public MoveAction(Unit unit, Position origin, Position destination) {
         this.unit = unit;
         this.origin = origin;

@@ -7,18 +7,30 @@ import game.map.creation.CellFactory;
 import game.map.creation.MapImporter;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
+import game.units.UnitFactory;
 import game.utils.FileHandler;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-public class MapTests {
+public class MapLoadingTest {
 
     private final ElectricalNetwork mockNetwork = Mockito.mock(ElectricalNetwork.class);
 
     @Test
     public void testMapZeroLoadsCorrectly() {
-        testMapLoadsCorrectly("src/test/resources/testMap0.txt", buildExpectedMapZero());
+        GameMap map = testMapLoadsCorrectly("src/test/resources/testMap0.txt", buildExpectedMapZero());
+
+        assertUnitAt(map, 1, 3); // M_COM
+        assertUnitAt(map, 1, 4); // M_CAN
+        assertUnitAt(map, 2, 3); // M_ART
+        assertUnitAt(map, 2, 4); // V_HOP
+        assertUnitAt(map, 3, 3); // V_FIR
+        assertUnitAt(map, 3, 4); // V_HOR
+
+        assertNoUnitAt(map, 1, 1);
+        assertNoUnitAt(map, 4, 3);
+        assertNoUnitAt(map, 6, 6);
     }
 
     @Test
@@ -60,12 +72,13 @@ public class MapTests {
         };
     }
 
-    private void testMapLoadsCorrectly(String mapPath, Cell[][] expected) {
+    private GameMap testMapLoadsCorrectly(String mapPath, Cell[][] expected) {
         FileHandler fileHandler = FileHandler.getInstance();
         CellFactory cellFactory = new CellFactory(mockNetwork);
-        MapImporter mapImporter = new MapImporter(fileHandler, cellFactory, Mockito.mock(game.units.UnitFactory.class));
+        UnitFactory unitFactory = new UnitFactory();
+        MapImporter mapImporter = new MapImporter(fileHandler, cellFactory, unitFactory);
 
-        GameMap map = new GameMap(mapImporter, mapPath);
+        GameMap map = mapImporter.importMap(mapPath);
 
         for (int y = 0; y < expected.length; y++) {
             for (int x = 0; x < expected[y].length; x++) {
@@ -77,5 +90,14 @@ public class MapTests {
                 }
             }
         }
+        return map;
+    }
+
+    private void assertUnitAt(GameMap map, int x, int y) {
+        Assertions.assertTrue(map.hasUnitAt(new Position(x, y)), "Expected a unit at " + x + ", " + y + ".");
+    }
+
+    private void assertNoUnitAt(GameMap map, int x, int y) {
+        Assertions.assertFalse(map.hasUnitAt(new Position(x, y)), "Expected no unit at " + x + ", " + y + ".");
     }
 }

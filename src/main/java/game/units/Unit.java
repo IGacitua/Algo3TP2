@@ -3,7 +3,6 @@ package game.units;
 import java.util.List;
 import game.core.AttackPlanner;
 import game.map.GameMap;
-import game.map.cell.Cell;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
 import game.units.actions.AttackAction;

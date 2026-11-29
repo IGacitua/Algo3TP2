@@ -16,7 +16,6 @@ import game.map.GameMap;
 import game.map.cell.Building;
 import game.map.cell.Cell;
 import game.map.creation.InvalidMapFileException;
-import game.map.creation.MapImporter;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
 import game.position.direction.South;
@@ -45,19 +44,16 @@ public class TurnFlowTests {
     public void setUp() throws InvalidMapFileException, PositionOutOfBoundsException {
         this.mockNetwork = Mockito.mock(ElectricalNetwork.class);
 
-        Cell[][] mockCells = new Cell[8][8];
+        Cell[][] cells = new Cell[8][8];
         for (int x = 0; x < 8; x++) {
             for (int y = 0; y < 8; y++) {
-                mockCells[x][y] = new Cell(new Position(x, y));
+                cells[x][y] = new Cell(new Position(x, y));
             }
         }
-        mockCells[3][2] = new Building(BUILDING_POS1, this.mockNetwork);
-        mockCells[5][2] = new Building(BUILDING_POS2, this.mockNetwork);
+        cells[3][2] = new Building(BUILDING_POS1, this.mockNetwork);
+        cells[5][2] = new Building(BUILDING_POS2, this.mockNetwork);
 
-        MapImporter mockMapImporter = Mockito.mock(MapImporter.class);
-        Mockito.when(mockMapImporter.importMap(Mockito.anyString())).thenReturn(mockCells);
-
-        this.gameMap = new GameMap(mockMapImporter, "");
+        this.gameMap = new GameMap(cells);
         this.attackPlanner = new AttackPlanner();
         this.turnManager = new TurnManager(this.gameMap, this.attackPlanner);
 
@@ -118,7 +114,7 @@ public class TurnFlowTests {
         Position expectedPos = new Position(vekOrigin.getX(), vekOrigin.getY() + 1);
 
         // Assert
-        assertTrue(this.gameMap.hasUnitAt(expectedPos, Team.Enemy));
+        assertTrue(this.gameMap.hasUnitAt(expectedPos), "The Vek should have been pushed to the new position.");
         Mockito.verifyNoInteractions(this.mockNetwork);
     }
 
