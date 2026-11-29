@@ -11,10 +11,6 @@ public class TurnManager {
     private final AttackPlanner attackPlanner;
     private final EmergencePlanner emergencePlanner;
 
-    public TurnManager(GameMap map, AttackPlanner attackPlanner) {
-        this(map, attackPlanner, new EmergencePlanner());
-    }
-
     public TurnManager(GameMap map, AttackPlanner attackPlanner, EmergencePlanner emergencePlanner) {
         this.map = map;
         this.attackPlanner = attackPlanner;
