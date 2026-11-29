@@ -22,7 +22,7 @@ public class MechAttackRule implements BehaviorRules {
         Position bestTarget = null;
         
         for (Position pos : positions) {
-        	List<Position> targets = unit.getTargetablePositions(map, pos);
+        	List<Position> targets = unit.getTargetablePositions(map, pos, unitPosition);
         	
         	for (Position target : targets) {
         		Cell cell = map.getCellAt(target);

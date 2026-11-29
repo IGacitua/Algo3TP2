@@ -22,17 +22,19 @@ public abstract class LineWeapon implements Weapon {
     
     @Override
     public List<Position> getTargetablePositions(GameMap map, Position origin) {
+        return getTargetablePositions(map, origin, null);
+    }
+    
+    @Override
+    public List<Position> getTargetablePositions(GameMap map, Position origin, Position ignoredPos) {
     	List<Position> targets = new ArrayList<>();
 
         for (OrthogonalDirection dir : DIRECTIONS) {
-            Position start = origin.getAdjacent(dir);
-            Position found = map.findFirstObstacle(start, dir);
-
-            if (found != null) {
-                targets.add(found);
+        	Position hit = map.findFirstObstacle(origin, dir, ignoredPos);
+            if (hit != null) {
+                targets.add(hit);
             }
         }
-
         return targets;
     }
 

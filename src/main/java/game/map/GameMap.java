@@ -141,6 +141,12 @@ public class GameMap {
         // isFull() es necesario por celdas que 'bloquean' sin tener unidades.
         return grid.firstCellInLine(origin, direction, GameMap::isObstacle);
     }
+    
+    public Position findFirstObstacle(Position origin, OrthogonalDirection direction, Position ignoredPos) {
+        // isFull() es necesario por celdas que 'bloquean' sin tener unidades.
+    	return grid.firstCellInLine(origin, direction,
+                cell -> (ignoredPos == null || !cell.hasPosition(ignoredPos)) && isObstacle(cell));
+    }
 
     public List<OccupiedCell> getOccupiedCells() {
         return grid.getOccupiedCells();

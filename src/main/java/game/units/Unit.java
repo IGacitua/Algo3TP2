@@ -1,5 +1,6 @@
 package game.units;
 
+import java.util.ArrayList;
 import java.util.List;
 import game.core.AttackPlanner;
 import game.map.GameMap;
@@ -136,6 +137,13 @@ public class Unit {
     }
     
     public List<Position> getTargetablePositions(GameMap map, Position origin) {
-        return this.weapon.getTargetablePositions(map, origin);
+        return this.weapon.getTargetablePositions(map, origin, null);
+    }
+    
+    public List<Position> getTargetablePositions(GameMap map, Position origin, Position ignoredPos) {
+        if (this.weapon == null) {
+            return new ArrayList<>();
+        }
+        return this.weapon.getTargetablePositions(map, origin, ignoredPos);
     }
 }
