@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class MechAttackRule implements BehaviorRules {
+public class MechAttackRule implements BehaviorRule {
     @Override
     public List<UnitAction> evaluate(Unit unit, Position unitPosition, GameMap map) {
 

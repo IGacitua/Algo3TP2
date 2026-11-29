@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class EnemyBehavior implements Behavior {
-    private final List<BehaviorRules> rules;
+    private final List<BehaviorRule> rules;
 
     public EnemyBehavior() {
         this.rules = new ArrayList<>();
@@ -37,7 +37,7 @@ public class EnemyBehavior implements Behavior {
     }
 
     private List<UnitAction> evaluatePriorityRules(Unit unit, Position origin, GameMap map) {
-        for (BehaviorRules rule : rules) {
+        for (BehaviorRule rule : rules) {
             List<UnitAction> actions = rule.evaluate(unit, origin, map);
             if (actions != null) {
                 return actions;

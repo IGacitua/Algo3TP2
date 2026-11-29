@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class BuildingAttackRule implements BehaviorRules {
+public class BuildingAttackRule implements BehaviorRule {
     @Override
     public List<UnitAction> evaluate(Unit unit, Position unitPosition, GameMap map) {
         Collection<Position> positions = new ArrayList<>(map.getReachablePositions(unitPosition, unit.getMovementRange()));

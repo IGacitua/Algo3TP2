@@ -7,6 +7,6 @@ import game.units.actions.UnitAction;
 
 import java.util.List;
 
-public interface BehaviorRules {
+public interface BehaviorRule {
     List<UnitAction> evaluate(Unit vek, Position origin, GameMap map);
 }

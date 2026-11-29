@@ -8,7 +8,7 @@ import game.units.actions.UnitAction;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ApproachingBuildingRule implements BehaviorRules {
+public class ApproachingBuildingRule implements BehaviorRule {
 
     @Override
     public List<UnitAction> evaluate(Unit unit, Position unitPosition, GameMap map) {
