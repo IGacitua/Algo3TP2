@@ -1,16 +1,17 @@
 package game.core;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import game.map.GameMap;
 import game.map.OccupiedCell;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
 import game.units.Unit;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
 public class AttackPlanner {
-    private final List<PlannedAttack> plannedAttacks = new ArrayList<>();
+    private final Collection<PlannedAttack> plannedAttacks = new ArrayList<>();
 
     public void announceAttack(PlannedAttack attack) {
         if (attack != null) {
@@ -36,7 +37,7 @@ public class AttackPlanner {
         return List.copyOf(plannedAttacks);
     }
 
-    private Position findUnitPosition(Unit targetUnit, List<OccupiedCell> occupiedCells) {
+    private Position findUnitPosition(Unit targetUnit, Iterable<OccupiedCell> occupiedCells) {
         for (OccupiedCell cell : occupiedCells) {
             if (cell.getUnit().equals(targetUnit)) {
                 return cell.getPosition();
@@ -44,5 +45,5 @@ public class AttackPlanner {
         }
         return null;
     }
- 
+
 }

@@ -2,7 +2,6 @@ package game.units.behavior.enemy;
 
 import game.map.GameMap;
 import game.position.Position;
-import game.position.PositionOutOfBoundsException;
 import game.units.Unit;
 import game.units.actions.UnitAction;
 
@@ -11,11 +10,23 @@ import java.util.List;
 
 public class ApproachingBuildingRule implements BehaviorRules {
 
-	private List<UnitAction> getBestPlan(Unit unit, Position unitPosition, GameMap map) throws PositionOutOfBoundsException {
-    	Position bestPos = null;
+    @Override
+    public List<UnitAction> evaluate(Unit unit, Position unitPosition, GameMap map) {
+        List<Position> positions = map.getReachablePositions(unitPosition, unit.getMovementRange());
+        Position bestPos = findBestPosition(map, positions);
+        if (bestPos == null) {
+            return null;
+        }
+
+        List<UnitAction> bestPlan = new ArrayList<>();
+        bestPlan.add(unit.getMovementAction(unitPosition, bestPos));
+        return bestPlan;
+    }
+
+    private Position findBestPosition(GameMap map, Iterable<Position> positions) {
+        Position bestPos = null;
         double minDistance = Double.MAX_VALUE;
 
-        List<Position> positions = map.getReachablePositions(unitPosition, unit.getMovementRange());
         for (Position pos : positions) {
             Position targetBuilding = map.findClosestVekTarget(pos);
             if (targetBuilding == null) {
@@ -27,29 +38,11 @@ public class ApproachingBuildingRule implements BehaviorRules {
             if (distance < minDistance) {
                 minDistance = distance;
                 bestPos = pos;
-                
-            } else if (distance == minDistance) {
-                if (bestPos == null || pos.isCloserToOrigin(bestPos)) {
-                    bestPos = pos;
-                }
+            } else if (distance == minDistance && (bestPos == null || pos.isCloserToOrigin(bestPos))) {
+                bestPos = pos;
             }
         }
 
-        if (bestPos == null) {
-            return null;
-        }
-
-        List<UnitAction> bestPlan = new ArrayList<>();
-        bestPlan.add(unit.getMovementAction(unitPosition, bestPos));
-        return bestPlan;
-    }
-
-    @Override
-    public List<UnitAction> evaluate(Unit unit, Position unitPosition, GameMap map) {
-    	try {
-            return getBestPlan(unit, unitPosition, map);
-        } catch (PositionOutOfBoundsException e) {
-            throw new RuntimeException(e);
-        }
+        return bestPos;
     }
 }

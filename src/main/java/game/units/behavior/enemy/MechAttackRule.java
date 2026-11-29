@@ -8,19 +8,20 @@ import game.units.Unit;
 import game.units.actions.UnitAction;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 public class MechAttackRule implements BehaviorRules {
     @Override
     public List<UnitAction> evaluate(Unit unit, Position unitPosition, GameMap map) {
-    	
-    	List<Position> positions = new ArrayList<>(map.getReachablePositions(unitPosition, unit.getMovementRange()));
-    	if (!positions.contains(unitPosition)) {
-    	    positions.add(unitPosition);
-    	}
+
+        Collection<Position> positions = new ArrayList<>(map.getReachablePositions(unitPosition, unit.getMovementRange()));
+        if (!positions.contains(unitPosition)) {
+            positions.add(unitPosition);
+        }
         Position bestPos = null;
         Position bestTarget = null;
-        
+
         for (Position pos : positions) {
         	List<Position> targets = unit.getTargetablePositions(map, pos, unitPosition);
         	
@@ -37,12 +38,12 @@ public class MechAttackRule implements BehaviorRules {
         	}
         }
         if (bestPos == null) {
-        	return null;
+            return null;
         }
-        
+
         List<UnitAction> bestPlan = new ArrayList<>();
         if (!bestPos.equals(unitPosition)) {
-        	bestPlan.add(unit.getMovementAction(unitPosition, bestPos));
+            bestPlan.add(unit.getMovementAction(unitPosition, bestPos));
         }
         bestPlan.add(unit.getAttackAction(bestPos, bestTarget));
         return bestPlan;
