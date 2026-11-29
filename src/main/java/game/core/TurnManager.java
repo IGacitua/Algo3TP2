@@ -9,10 +9,16 @@ import game.units.Unit;
 public class TurnManager {
     private final GameMap map;
     private final AttackPlanner attackPlanner;
+    private final EmergencePlanner emergencePlanner;
 
     public TurnManager(GameMap map, AttackPlanner attackPlanner) {
+        this(map, attackPlanner, new EmergencePlanner());
+    }
+
+    public TurnManager(GameMap map, AttackPlanner attackPlanner, EmergencePlanner emergencePlanner) {
         this.map = map;
         this.attackPlanner = attackPlanner;
+        this.emergencePlanner = emergencePlanner;
     }
 
     public void executePlayerPhase() throws PositionOutOfBoundsException {
@@ -25,6 +31,10 @@ public class TurnManager {
 
     public void executeResolutionPhase() throws PositionOutOfBoundsException {
         attackPlanner.resolveAll(map);
+    }
+
+    public void executeEmergencePhase() throws PositionOutOfBoundsException {
+        emergencePlanner.resolveAll(map);
     }
 
     private void executeTeamPhase(Team team) throws PositionOutOfBoundsException {

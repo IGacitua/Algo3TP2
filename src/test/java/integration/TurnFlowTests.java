@@ -9,6 +9,7 @@ import org.mockito.InOrder;
 import org.mockito.Mockito;
 
 import game.core.AttackPlanner;
+import game.core.EmergencePlanner;
 import game.core.PlannedAttack;
 import game.core.TurnManager;
 import game.electricalNetwork.ElectricalNetwork;
@@ -35,6 +36,7 @@ public class TurnFlowTests {
     private GameMap gameMap;
     private ElectricalNetwork mockNetwork;
     private AttackPlanner attackPlanner;
+    private EmergencePlanner emergencePlanner;
     private TurnManager turnManager;
 
     private Unit vek1;
@@ -55,7 +57,8 @@ public class TurnFlowTests {
 
         this.gameMap = new GameMap(cells);
         this.attackPlanner = new AttackPlanner();
-        this.turnManager = new TurnManager(this.gameMap, this.attackPlanner);
+        this.emergencePlanner = new EmergencePlanner();
+        this.turnManager = new TurnManager(this.gameMap, this.attackPlanner, this.emergencePlanner);
 
         this.vek1 = UnitFactory.createFireflyVek();
         this.vek2 = UnitFactory.createFireflyVek();
@@ -134,5 +137,21 @@ public class TurnFlowTests {
         // Assert
         assertEquals(2, this.vek2.getHealth(), "The second Vek should have taken damage from the shifted attack.");
         Mockito.verifyNoInteractions(this.mockNetwork);
+    }
+
+    @Test 
+    public void unitOnEmergenceCellBlocksEmergenceAndTakesDamage() throws PositionOutOfBoundsException {
+        // Arrange
+        this.gameMap.tryPlaceUnit(this.vek1, VEK1_POS);
+
+        this.emergencePlanner.announceEmergence(VEK1_POS, this.vek2);
+
+        // Act
+        this.turnManager.executeEmergencePhase();
+
+        // Assert
+        assertTrue(this.gameMap.hasUnitAt(VEK1_POS), "The first Vek should still be on the emergence cell.");
+        assertEquals(2, this.vek1.getHealth(), "The first Vek should have taken damage from the blocked emergence.");
+        assertEquals(1, this.emergencePlanner.getPlannedEmergences().size(), "The second Vek's emergence should still be planned for the next turn.");
     }
 }
