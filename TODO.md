@@ -14,7 +14,7 @@ Entrega 2:
 - [X] Verificar que al empujar a un Vek su ataque anunciado se desplace con él, y que si queda apuntando a otro Vek, lo
   dañe.
 - [ ] Verificar que la IA de los Vek aplique las reglas de prioridad en orden.
-- [ ] Verificar que una unidad sobre la casilla de emergencia bloquee la aparición del nuevo Vek y reciba 1 de daño.
+- [X] Verificar que una unidad sobre la casilla de emergencia bloquee la aparición del nuevo Vek y reciba 1 de daño.
 - [X] Planteo inicial de interfaz gráfica (mockups/dibujos) mostrando: el tablero con los ataques anunciados, la
   información de cada unidad, la Red Eléctrica y el turno actual.
 
