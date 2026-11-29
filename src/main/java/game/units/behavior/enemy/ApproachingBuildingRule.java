@@ -12,7 +12,6 @@ public class ApproachingBuildingRule implements BehaviorRules {
 
     @Override
     public List<UnitAction> evaluate(Unit unit, Position unitPosition, GameMap map) {
-
         List<Position> positions = map.getReachablePositions(unitPosition, unit.getMovementRange());
         Position bestPos = findBestPosition(map, positions);
         if (bestPos == null) {

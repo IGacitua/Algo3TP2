@@ -8,13 +8,14 @@ import game.units.Unit;
 import game.units.actions.UnitAction;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 public class MechAttackRule implements BehaviorRules {
     @Override
     public List<UnitAction> evaluate(Unit unit, Position unitPosition, GameMap map) {
 
-        List<Position> positions = new ArrayList<>(map.getReachablePositions(unitPosition, unit.getMovementRange()));
+        Collection<Position> positions = new ArrayList<>(map.getReachablePositions(unitPosition, unit.getMovementRange()));
         if (!positions.contains(unitPosition)) {
             positions.add(unitPosition);
         }
