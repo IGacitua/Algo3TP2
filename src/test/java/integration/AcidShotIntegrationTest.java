@@ -188,4 +188,25 @@ public class AcidShotIntegrationTest {
         assertFalse(mech.isContaminated(), "Mech behind the mountain should not be contaminated.");
         assertTrue(gameMap.hasUnitAt(mechPosition), "Mech should remain in its cell.");
     }
+
+    @Test
+    public void acidShotReturnsFalseWhenNoObstacleIsFound() {
+        // Arrange
+        Unit firefly = UnitFactory.createFireflyVek();
+
+        Position origin = new Position(1, 1);
+        Position target = new Position(1, 7);
+
+        assertTrue(gameMap.tryPlaceUnit(firefly, origin));
+
+        UnitAction attack = firefly.getAttackAction(origin, target);
+
+        // Act
+        boolean hit = attack.tryExecute(gameMap);
+
+        // Assert
+        assertFalse(hit);
+        assertEquals(3, firefly.getHealth());
+        assertFalse(firefly.isContaminated());
+    }
 }
