@@ -12,6 +12,7 @@ import game.units.behavior.player.PlayerBehavior;
 import game.units.behavior.player.TurnUndoTracker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -60,12 +61,15 @@ public class AcidDamageTest {
     public void flyingUnitOnAcidReceivesNormalDamage() {
         // Arrange
         Unit unit = UnitFactory.createHornetVek();
+        Position acidPosition = new Position(0, 0);
 
         // Act
+        assertTrue(gameMap.tryPlaceUnit(unit, acidPosition));
         unit.dealDamage(1);
 
         // Assert
-        assertEquals(1, unit.getHealth(), "Flying unit on acid should take normal damage.");
+        assertFalse(unit.isContaminated());
+        assertEquals(1, unit.getHealth());
     }
 
     @Test
@@ -107,14 +111,22 @@ public class AcidDamageTest {
 
         PlayerBehavior player = new PlayerBehavior(new TurnUndoTracker());
 
-        gameMap.tryPlaceUnit(mech, origin);
+        assertTrue(gameMap.tryPlaceUnit(mech, origin));
+
         UnitAction moveAction = mech.getMovementAction(origin, destination);
 
-        // Act
         player.executeAction(moveAction, gameMap);
+
+        assertTrue(gameMap.hasUnitAt(destination));
+        assertTrue(mech.isContaminated());
+
+        // Act
         player.undoMovement(gameMap);
 
         // Assert
-        assertFalse(mech.isContaminated(), "Undoing the move onto acid should remove the contamination.");
+        assertFalse(mech.isContaminated());
+        assertTrue(gameMap.hasUnitAt(origin));
+        assertFalse(gameMap.hasUnitAt(destination));
     }
+
 }
