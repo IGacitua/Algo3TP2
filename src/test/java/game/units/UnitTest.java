@@ -89,15 +89,18 @@ public class UnitTest {
     @Test
     public void testRemovingContaminationRestoresNormalDamage() {
         // Arrange
-        Unit unit = new Unit(Team.Player, Mockito.mock(Weapon.class), 10, Mockito.mock(Movement.class));
+        Unit unit = UnitFactory.createCombatMek();
+        unit.contaminate();
+
+        assertTrue(unit.isContaminated());
 
         // Act
-        unit.contaminate();
         unit.removeContamination();
-        unit.dealDamage(2);
+        unit.dealDamage(1);
 
         // Assert
-        assertEquals(8, unit.getHealth());
+        assertFalse(unit.isContaminated());
+        assertEquals(2, unit.getHealth());
     }
 
     @Test
