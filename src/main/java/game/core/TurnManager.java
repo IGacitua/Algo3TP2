@@ -1,5 +1,7 @@
 package game.core;
 
+import game.core.planning.AttackPlanner;
+import game.core.planning.EmergencePlanner;
 import game.map.GameMap;
 import game.map.OccupiedCell;
 import game.position.PositionOutOfBoundsException;

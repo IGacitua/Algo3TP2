@@ -1,6 +1,6 @@
 package game.units.actions;
 
-import game.core.AttackPlanner;
+import game.core.planning.AttackPlanner;
 import game.map.GameMap;
 import game.map.cell.Cell;
 import game.position.Position;

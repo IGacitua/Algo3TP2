@@ -8,10 +8,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.mockito.InOrder;
 import org.mockito.Mockito;
 
-import game.core.AttackPlanner;
-import game.core.EmergencePlanner;
-import game.core.PlannedAttack;
 import game.core.TurnManager;
+import game.core.planning.AttackPlanner;
+import game.core.planning.EmergencePlanner;
+import game.core.planning.PlannedAttack;
 import game.electricalNetwork.ElectricalNetwork;
 import game.map.GameMap;
 import game.map.cell.Building;

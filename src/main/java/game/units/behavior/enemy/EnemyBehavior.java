@@ -1,7 +1,7 @@
 package game.units.behavior.enemy;
 
-import game.core.AttackPlanner;
-import game.core.PlannedAttack;
+import game.core.planning.AttackPlanner;
+import game.core.planning.PlannedAttack;
 import game.map.GameMap;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;

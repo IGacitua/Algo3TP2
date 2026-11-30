@@ -1,6 +1,6 @@
 package integration;
 
-import game.core.AttackPlanner;
+import game.core.planning.AttackPlanner;
 import game.electricalNetwork.ElectricalNetwork;
 import game.map.GameMap;
 import game.map.cell.Building;

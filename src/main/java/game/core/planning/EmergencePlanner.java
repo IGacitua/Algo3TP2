@@ -1,4 +1,4 @@
-package game.core;
+package game.core.planning;
 
 import game.map.GameMap;
 import game.position.Position;

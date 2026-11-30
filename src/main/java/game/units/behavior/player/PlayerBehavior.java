@@ -1,6 +1,6 @@
 package game.units.behavior.player;
 
-import game.core.AttackPlanner;
+import game.core.planning.AttackPlanner;
 import game.map.GameMap;
 import game.position.Position;
 import game.position.PositionOutOfBoundsException;
