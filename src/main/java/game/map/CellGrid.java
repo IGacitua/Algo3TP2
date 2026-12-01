@@ -1,8 +1,9 @@
 package game.map;
 
 import game.map.cell.Cell;
+import game.map.exceptions.NoPathException;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
-import game.position.PositionOutOfBoundsException;
 import game.position.direction.*;
 import game.utils.graph.Graph;
 
@@ -79,9 +80,9 @@ public class CellGrid {
         }
         return result;
     }
-    
+
     // Graph Access
-    
+
     public List<Position> getCellsInRadius(Position center, double radius, Predicate<Cell> requirement) {
         if (!graph.contains(center)) {
             return new ArrayList<>();

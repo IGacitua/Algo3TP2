@@ -2,6 +2,8 @@ package game.map.creation;
 
 import game.map.GameMap;
 import game.map.cell.Cell;
+import game.map.exceptions.InvalidMapFileException;
+import game.map.exceptions.NoMapFileException;
 import game.position.Position;
 import game.units.Unit;
 import game.units.UnitFactory;

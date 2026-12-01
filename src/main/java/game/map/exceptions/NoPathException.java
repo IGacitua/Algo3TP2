@@ -1,4 +1,4 @@
-package game.map;
+package game.map.exceptions;
 
 import game.position.Position;
 

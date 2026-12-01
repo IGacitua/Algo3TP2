@@ -1,18 +1,18 @@
 package game.units;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import game.core.planning.AttackPlanner;
+import game.battle.planning.AttackPlanner;
 import game.map.GameMap;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
-import game.position.PositionOutOfBoundsException;
 import game.units.actions.AttackAction;
 import game.units.actions.MoveAction;
 import game.units.actions.UnitAction;
 import game.units.behavior.Behavior;
 import game.units.movement.Movement;
 import game.units.weapons.Weapon;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Unit {
     private final Health health;
@@ -26,7 +26,7 @@ public class Unit {
     public Unit(Team team, Weapon weapon, int maximumHealth, Movement movement) {
         this(team, weapon, maximumHealth, movement, null);
     }
-    
+
     public Unit(Team team, Weapon weapon, int maximumHealth, Movement movement, Behavior behavior) {
         if (movement == null) {
             throw new IllegalArgumentException("Movement type cannot be null");
@@ -132,15 +132,11 @@ public class Unit {
     public boolean canAttackFromWater() {
         return this.movement.canAttackFromWater();
     }
-    
+
     public double getMovementRange() {
-    	return this.movement.getMovementRange();
+        return this.movement.getMovementRange();
     }
-    
-    public List<Position> getTargetablePositions(GameMap map, Position origin) {
-        return this.weapon.getTargetablePositions(map, origin, null);
-    }
-    
+
     public List<Position> getTargetablePositions(GameMap map, Position origin, Position ignoredPos) {
         if (this.weapon == null) {
             return new ArrayList<>();

@@ -1,16 +1,16 @@
-package game.core.planning;
+package game.battle.planning;
 
 import game.map.GameMap;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
-import game.position.PositionOutOfBoundsException;
 import game.units.Unit;
 
 public class PlannedAttack {
     private final Unit attacker;
-    private final Position origin; 
+    private final Position origin;
     private final int dx;
     private final int dy;
-    
+
     public PlannedAttack(Unit attacker, Position origin, Position target) {
         this.attacker = attacker;
         this.origin = origin;

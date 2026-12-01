@@ -1,10 +1,10 @@
 package game.units.behavior.enemy;
 
-import game.core.planning.AttackPlanner;
-import game.core.planning.PlannedAttack;
+import game.battle.planning.AttackPlanner;
+import game.battle.planning.PlannedAttack;
 import game.map.GameMap;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
-import game.position.PositionOutOfBoundsException;
 import game.units.Unit;
 import game.units.actions.UnitAction;
 import game.units.behavior.Behavior;
@@ -17,9 +17,9 @@ public class EnemyBehavior implements Behavior {
 
     public EnemyBehavior() {
         this.rules = new ArrayList<>();
-        rules.add(new BuildingAttackRule());
-        rules.add(new MechAttackRule());
-        rules.add(new ApproachingBuildingRule());
+        rules.add(new AttackBuilding());
+        rules.add(new AttackPlayer());
+        rules.add(new ApproachBuilding());
     }
 
     @Override

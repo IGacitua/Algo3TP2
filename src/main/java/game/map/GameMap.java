@@ -1,8 +1,9 @@
 package game.map;
 
 import game.map.cell.Cell;
+import game.map.exceptions.NoPathException;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
-import game.position.PositionOutOfBoundsException;
 import game.position.direction.*;
 import game.units.Team;
 import game.units.Unit;
@@ -141,10 +142,10 @@ public class GameMap {
         // isFull() es necesario por celdas que 'bloquean' sin tener unidades.
         return grid.firstCellInLine(origin, direction, GameMap::isObstacle);
     }
-    
+
     public Position findFirstObstacle(Position origin, OrthogonalDirection direction, Position ignoredPos) {
         // isFull() es necesario por celdas que 'bloquean' sin tener unidades.
-    	return grid.firstCellInLine(origin, direction,
+        return grid.firstCellInLine(origin, direction,
                 cell -> (ignoredPos == null || !cell.hasPosition(ignoredPos)) && isObstacle(cell));
     }
 

@@ -1,8 +1,8 @@
-package game.core.planning;
+package game.battle.planning;
 
 import game.map.GameMap;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
-import game.position.PositionOutOfBoundsException;
 import game.units.Unit;
 
 public class PlannedEmergence {
@@ -29,7 +29,7 @@ public class PlannedEmergence {
             map.attackCell(this.position, BLOCK_DAMAGE);
             return false;
         }
-        return map.tryPlaceUnit(this.vek, this.position);    
+        return map.tryPlaceUnit(this.vek, this.position);
     }
 
 }

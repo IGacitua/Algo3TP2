@@ -2,6 +2,7 @@ package game.map.creation;
 
 import game.electricalNetwork.ElectricalNetwork;
 import game.map.cell.*;
+import game.map.exceptions.InvalidMapFileException;
 import game.position.Position;
 
 public class CellFactory {

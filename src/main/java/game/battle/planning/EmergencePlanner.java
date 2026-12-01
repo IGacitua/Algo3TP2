@@ -1,8 +1,8 @@
-package game.core.planning;
+package game.battle.planning;
 
 import game.map.GameMap;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
-import game.position.PositionOutOfBoundsException;
 import game.units.Unit;
 
 import java.util.ArrayList;

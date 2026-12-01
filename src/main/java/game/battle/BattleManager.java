@@ -1,13 +1,13 @@
-package game.core;
+package game.battle;
 
-import game.core.planning.AttackPlanner;
-import game.core.planning.EmergencePlanner;
+import game.battle.planning.AttackPlanner;
+import game.battle.planning.EmergencePlanner;
 import game.electricalNetwork.ElectricalNetwork;
 import game.map.GameMap;
 import game.map.OccupiedCell;
 import game.map.creation.CellFactory;
 import game.map.creation.MapImporter;
-import game.position.PositionOutOfBoundsException;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.units.Team;
 import game.units.UnitFactory;
 import game.utils.FileHandler;
@@ -16,14 +16,14 @@ public class BattleManager {
     private final static String MAP_FILE_PATH = "src/main/resources/maps/defaultMap.txt"; // TODO: Crear un mapa real. Actualmente es una copia de testMap0.txt
     private final static int INITIAL_POWER = 5;
     private final static int MAX_TURNS = 5;
-    
+
     private static final BattleManager instance = new BattleManager();
 
-    private GameMap battleMap;
-    private ElectricalNetwork electricalNetwork;
-    private AttackPlanner attackPlanner;
-    private EmergencePlanner emergencePlanner;
-    private TurnManager turnManager;
+    private final GameMap battleMap;
+    private final ElectricalNetwork electricalNetwork;
+    private final AttackPlanner attackPlanner;
+    private final EmergencePlanner emergencePlanner;
+    private final TurnManager turnManager;
 
     // Public constructor for testing purposes.
     public BattleManager(GameMap battleMap, ElectricalNetwork electricalNetwork) {
@@ -52,14 +52,14 @@ public class BattleManager {
     // Match flow 
 
     public void startTurn() throws PositionOutOfBoundsException {
-        if (getBattleResult() != BattleResult.ONGOING) {
+        if (getBattleResult() != BattleState.ONGOING) {
             return;
         }
         this.turnManager.startTurn();
     }
-    
+
     public void endPlayerTurn() throws PositionOutOfBoundsException {
-        if (getBattleResult() != BattleResult.ONGOING) {
+        if (getBattleResult() != BattleState.ONGOING) {
             return;
         }
         this.turnManager.endPlayerTurn();
@@ -67,17 +67,17 @@ public class BattleManager {
 
     // Victory/defeat conditions
 
-    public BattleResult getBattleResult() {
+    public BattleState getBattleResult() {
         if (this.electricalNetwork.getPower() <= 0) {
-            return BattleResult.DEFEAT;
+            return BattleState.DEFEAT;
         }
         if (!hasAliveMechs()) {
-            return BattleResult.DEFEAT;
+            return BattleState.DEFEAT;
         }
         if (this.turnManager.getTurnCount() > MAX_TURNS) {
-            return BattleResult.VICTORY;
+            return BattleState.VICTORY;
         }
-        return BattleResult.ONGOING;
+        return BattleState.ONGOING;
     }
 
     private boolean hasAliveMechs() {

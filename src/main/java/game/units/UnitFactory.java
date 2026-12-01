@@ -1,6 +1,6 @@
 package game.units;
 
-import game.map.creation.InvalidMapFileException;
+import game.map.exceptions.InvalidMapFileException;
 import game.units.behavior.enemy.EnemyBehavior;
 import game.units.behavior.player.PlayerBehavior;
 import game.units.movement.Flying;

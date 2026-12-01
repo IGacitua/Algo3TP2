@@ -1,10 +1,10 @@
-package game.core;
+package game.battle;
 
-import game.core.planning.AttackPlanner;
-import game.core.planning.EmergencePlanner;
+import game.battle.planning.AttackPlanner;
+import game.battle.planning.EmergencePlanner;
 import game.map.GameMap;
 import game.map.OccupiedCell;
-import game.position.PositionOutOfBoundsException;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.units.Team;
 import game.units.Unit;
 
@@ -15,10 +15,6 @@ public class TurnManager {
 
     private TurnPhase currentPhase;
     private int turnCount;
-
-    public TurnManager(GameMap map, AttackPlanner attackPlanner) {
-        this(map, attackPlanner, new EmergencePlanner());
-    }
 
     public TurnManager(GameMap map, AttackPlanner attackPlanner, EmergencePlanner emergencePlanner) {
         this.map = map;
@@ -36,6 +32,9 @@ public class TurnManager {
         this.currentPhase = TurnPhase.PLAYER;
     }
 
+    // Nota de Ezequiel: Podríamos hacerlo una cadena
+    // executeResolutionPhase() -> executeEmergencePhase() -> etc
+    // En lugar de todas las llamadas en endPlayerTurn()
     public void endPlayerTurn() throws PositionOutOfBoundsException {
         if (this.currentPhase != TurnPhase.PLAYER) {
             return;
@@ -73,7 +72,7 @@ public class TurnManager {
     public TurnPhase getCurrentPhase() {
         return this.currentPhase;
     }
-    
+
     private void executeTeamPhase(Team team) throws PositionOutOfBoundsException {
         for (OccupiedCell cell : map.getOccupiedCells()) {
             Unit unit = cell.getUnit();

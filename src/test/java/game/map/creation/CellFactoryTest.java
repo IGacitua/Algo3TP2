@@ -3,6 +3,7 @@ package game.map.creation;
 import game.electricalNetwork.ElectricalNetwork;
 import game.map.cell.Acid;
 import game.map.cell.Cell;
+import game.map.exceptions.InvalidMapFileException;
 import game.position.Position;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

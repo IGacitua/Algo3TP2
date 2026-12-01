@@ -1,30 +1,29 @@
 package integration;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.BeforeEach;
-
-import game.core.BattleManager;
-import game.core.BattleResult;
+import game.battle.BattleManager;
+import game.battle.BattleState;
 import game.electricalNetwork.ElectricalNetwork;
 import game.map.GameMap;
 import game.map.cell.Cell;
 import game.position.Position;
 import game.units.Unit;
 import game.units.UnitFactory;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class BattleManagerTest {
-    
+
     private GameMap gameMap;
     private ElectricalNetwork electricalNetwork;
     private BattleManager battleManager;
-    
+
     private Unit combatMech;
     private Unit cannonMech;
     private Unit artilleryMech;
 
-    @BeforeEach 
+    @BeforeEach
     public void setUp() {
         Cell[][] cells = new Cell[8][8];
         for (int x = 0; x < 8; x++) {
@@ -47,39 +46,39 @@ public class BattleManagerTest {
         this.battleManager = new BattleManager(this.gameMap, this.electricalNetwork);
     }
 
-    @Test 
+    @Test
     public void completingFiveTurnsWithAliveMechsAndPowerRemainingResultsInVictory() {
         // Act
         for (int i = 1; i <= 5; i++) {
-            assertEquals(BattleResult.ONGOING, this.battleManager.getBattleResult(), "Expected battle to be ongoing at turn " + i);
+            assertEquals(BattleState.ONGOING, this.battleManager.getBattleResult(), "Expected battle to be ongoing at turn " + i);
             this.battleManager.startTurn();
             this.battleManager.endPlayerTurn();
         }
 
         // Assert
-        assertEquals(BattleResult.VICTORY, this.battleManager.getBattleResult(), "Expected battle to be won after 5 turns with alive mechs and power remaining");
+        assertEquals(BattleState.VICTORY, this.battleManager.getBattleResult(), "Expected battle to be won after 5 turns with alive mechs and power remaining");
     }
 
-    @Test 
+    @Test
     public void electricalNetworkDepletionResultsInDefeat() {
         // Arrange & Act
         this.electricalNetwork.modifyPower(-5);
 
         // Assert
         assertEquals(0, this.electricalNetwork.getPower(), "Expected electrical network power to be 0 after depletion");
-        assertEquals(BattleResult.DEFEAT, this.battleManager.getBattleResult(), "Expected battle to be lost due to electrical network depletion");
+        assertEquals(BattleState.DEFEAT, this.battleManager.getBattleResult(), "Expected battle to be lost due to electrical network depletion");
     }
 
-    @Test 
+    @Test
     public void oneMechDestroyedResultsInOngoingBattle() {
         // Act
         this.combatMech.kill();
 
         // Assert
-        assertEquals(BattleResult.ONGOING, this.battleManager.getBattleResult(), "Expected battle to be ongoing with one mech destroyed");
+        assertEquals(BattleState.ONGOING, this.battleManager.getBattleResult(), "Expected battle to be ongoing with one mech destroyed");
     }
 
-    @Test 
+    @Test
     public void allMechsDestroyedResultsInDefeat() {
         // Act
         this.combatMech.kill();
@@ -87,6 +86,6 @@ public class BattleManagerTest {
         this.artilleryMech.kill();
 
         // Assert
-        assertEquals(BattleResult.DEFEAT, this.battleManager.getBattleResult(), "Expected battle to be lost due to all mechs being destroyed");
+        assertEquals(BattleState.DEFEAT, this.battleManager.getBattleResult(), "Expected battle to be lost due to all mechs being destroyed");
     }
 }

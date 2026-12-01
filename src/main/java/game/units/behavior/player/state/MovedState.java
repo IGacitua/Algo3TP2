@@ -1,7 +1,7 @@
 package game.units.behavior.player.state;
 
 import game.map.GameMap;
-import game.position.PositionOutOfBoundsException;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.units.actions.AttackAction;
 import game.units.actions.MoveAction;
 import game.units.behavior.player.TurnUndoTracker;

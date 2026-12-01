@@ -1,12 +1,12 @@
 package integration;
 
-import game.core.planning.AttackPlanner;
+import game.battle.planning.AttackPlanner;
 import game.electricalNetwork.ElectricalNetwork;
 import game.map.GameMap;
 import game.map.cell.Building;
 import game.map.cell.Cell;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
-import game.position.PositionOutOfBoundsException;
 import game.units.Unit;
 import game.units.UnitFactory;
 import game.units.behavior.enemy.EnemyBehavior;
@@ -42,7 +42,7 @@ public class EnemyBehaviorTest {
 
     @Test
     public void vekPrioritizesAttackingBuildingOverMech() throws PositionOutOfBoundsException {
-    	// Arrange
+        // Arrange
         Cell[][] cells = createEmptyCells();
         Position buildingPos = new Position(5, 3);
         cells[5][3] = new Building(buildingPos, network);
@@ -67,7 +67,7 @@ public class EnemyBehaviorTest {
         assertTrue(gameMap.hasUnitAt(new Position(1, 3)), "The Vek should have moved to the cell with the lowest x in row 3");
         assertTrue(network.getPower() < initialPower, "The electrical network should have lost power from the attack on the building");
     }
-    
+
     @Test
     public void vekAttacksMechWhenNoBuildingIsInRange() throws PositionOutOfBoundsException {
         // Arrange
@@ -96,7 +96,7 @@ public class EnemyBehaviorTest {
         assertEquals(initialPower, network.getPower(), "The building should not have taken damage");
         assertTrue(combatMech.isDamaged(), "The Mech should have taken damage from the Vek's attack");
     }
-    
+
     @Test
     public void vekApproachesBuildingWhenNoTargetIsInRange() throws PositionOutOfBoundsException {
         // Arrange
@@ -126,7 +126,7 @@ public class EnemyBehaviorTest {
         assertEquals(initialPower, network.getPower(), "The building should not have taken damage");
         assertFalse(combatMech.isDamaged(), "The Mech should not have taken damage");
     }
-    
+
     @Test
     public void vekBreaksTiesByLowestRowThenLowestColumn() throws PositionOutOfBoundsException {
         // Arrange
@@ -152,7 +152,7 @@ public class EnemyBehaviorTest {
         assertTrue(gameMap.hasUnitAt(new Position(1, 1)), "The Vek should break ties by choosing the lowest row (y=1) and then the lowest column (x=1)");
         assertTrue(network.getPower() < initialPower, "The building should have taken damage");
     }
-    
+
     @Test
     public void vekAttacksWithoutMovingWhenAlreadyInBestPosition() throws PositionOutOfBoundsException {
         // Arrange

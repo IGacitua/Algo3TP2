@@ -1,4 +1,6 @@
-package game.position;
+package game.map.exceptions;
+
+import game.position.Position;
 
 public class PositionOutOfBoundsException extends RuntimeException {
     public PositionOutOfBoundsException(Position position) {

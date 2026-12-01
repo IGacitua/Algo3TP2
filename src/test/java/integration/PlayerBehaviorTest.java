@@ -2,9 +2,9 @@ package integration;
 
 import game.map.GameMap;
 import game.map.cell.Cell;
-import game.map.creation.InvalidMapFileException;
+import game.map.exceptions.InvalidMapFileException;
+import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
-import game.position.PositionOutOfBoundsException;
 import game.units.Unit;
 import game.units.UnitFactory;
 import game.units.actions.UnitAction;
@@ -31,7 +31,7 @@ public class PlayerBehaviorTest {
                 cells[x][y] = new Cell(new Position(x, y));
             }
         }
-        
+
         this.gameMap = new GameMap(cells);
         this.undoTracker = new TurnUndoTracker();
 
