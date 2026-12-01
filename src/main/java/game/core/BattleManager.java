@@ -13,11 +13,11 @@ import game.units.UnitFactory;
 import game.utils.FileHandler;
 
 public class BattleManager {
-    private final static String MAP_FILE_PATH = "src/main/resources/maps/defaultMap.txt"; // TODO: File does NOT exist.
+    private final static String MAP_FILE_PATH = "src/main/resources/maps/defaultMap.txt"; // TODO: Crear un mapa real. Actualmente es una copia de testMap0.txt
     private final static int INITIAL_POWER = 5;
     private final static int MAX_TURNS = 5;
     
-    private static BattleManager instance;
+    private static final BattleManager instance = new BattleManager();
 
     private GameMap battleMap;
     private ElectricalNetwork electricalNetwork;
@@ -46,9 +46,6 @@ public class BattleManager {
     }
 
     public static BattleManager getInstance() {
-        if (instance == null) {
-            instance = new BattleManager();
-        }
         return instance;
     }
 
