@@ -9,6 +9,7 @@ import org.mockito.InOrder;
 import org.mockito.Mockito;
 
 import game.core.TurnManager;
+import game.core.TurnPhase;
 import game.core.planning.AttackPlanner;
 import game.core.planning.EmergencePlanner;
 import game.core.planning.PlannedAttack;
@@ -153,5 +154,36 @@ public class TurnFlowTests {
         assertTrue(this.gameMap.hasUnitAt(VEK1_POS), "The first Vek should still be on the emergence cell.");
         assertEquals(2, this.vek1.getHealth(), "The first Vek should have taken damage from the blocked emergence.");
         assertEquals(1, this.emergencePlanner.getPlannedEmergences().size(), "The second Vek's emergence should still be planned for the next turn.");
+    }
+
+    @Test 
+    public void fullTurnFollowsExactPhaseSequenceAndIncrementsTurnCount() throws PositionOutOfBoundsException {
+        // Arrange
+        Unit emergingVek = UnitFactory.createFireflyVek();
+    
+        this.gameMap.tryPlaceUnit(this.vek1, VEK1_POS);
+        this.emergencePlanner.announceEmergence(VEK2_POS, emergingVek);
+
+        assertEquals(1, this.turnManager.getTurnCount(), "Turn count should be 1 at the start of the first turn.");
+        assertEquals(TurnPhase.ENEMY, this.turnManager.getCurrentPhase(), "At the start of the turn, it should be the enemy's phase.");
+
+        // Act 1: Turn start
+        this.turnManager.startTurn();
+
+        // Assert 1
+
+        assertEquals(TurnPhase.PLAYER, this.turnManager.getCurrentPhase(), "After starting the turn, it should be the player's phase.");
+        assertEquals(1, this.attackPlanner.getPlannedAttacks().size(), "The Vek should have announced its attack during the enemy phase.");
+        assertTrue(!this.gameMap.hasUnitAt(VEK2_POS), "The emerging Vek should not have appeared yet, as it is still in the emergence phase.");
+        Mockito.verifyNoInteractions(this.mockNetwork);
+
+        // Act 2: Player ends turn
+        this.turnManager.endPlayerTurn();
+
+        // Assert 2
+        assertTrue(this.attackPlanner.getPlannedAttacks().isEmpty(), "All planned attacks should have been executed during the resolution phase.");
+        assertTrue(this.gameMap.hasUnitAt(VEK2_POS), "The emerging Vek should have appeared on the map during the emergence phase.");
+        assertEquals(2, this.turnManager.getTurnCount(), "Turn count should have incremented to 2 after the full turn.");
+        assertEquals(TurnPhase.ENEMY, this.turnManager.getCurrentPhase(), "After the player ends their turn, it should be the enemy's phase again.");
     }
 }
