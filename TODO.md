@@ -13,7 +13,7 @@ Entrega 2:
   anunciado.
 - [X] Verificar que al empujar a un Vek su ataque anunciado se desplace con él, y que si queda apuntando a otro Vek, lo
   dañe.
-- [ ] Verificar que la IA de los Vek aplique las reglas de prioridad en orden.
+- [X] Verificar que la IA de los Vek aplique las reglas de prioridad en orden.
 - [X] Verificar que una unidad sobre la casilla de emergencia bloquee la aparición del nuevo Vek y reciba 1 de daño.
 - [X] Planteo inicial de interfaz gráfica (mockups/dibujos) mostrando: el tablero con los ataques anunciados, la
   información de cada unidad, la Red Eléctrica y el turno actual.
@@ -21,8 +21,8 @@ Entrega 2:
 Entrega 3:
 
 - [] Modelo del juego terminado.
-- [] Verificar las condiciones de victoria y derrota: completar los 5 turnos, Red Eléctrica en 0 y los tres Mechs
+- [X] Verificar las condiciones de victoria y derrota: completar los 5 turnos, Red Eléctrica en 0 y los tres Mechs
   destruidos.
 - [] Interfaz gráfica inicial básica: comienzo del juego, visualización del tablero con los ataques anunciados e
   interfaz de usuario básica para mover, atacar y deshacer movimiento.
-- [] Modelo del manejo de turnos: secuencia correcta de Fase Vek, Fase del Jugador, Fase de Resolución y Emergencia.
+- [X] Modelo del manejo de turnos: secuencia correcta de Fase Vek, Fase del Jugador, Fase de Resolución y Emergencia.
