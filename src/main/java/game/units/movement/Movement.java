@@ -1,6 +1,8 @@
 package game.units.movement;
 
-public abstract class Movement {
+import game.utils.observer.Observable;
+
+public abstract class Movement extends Observable<Double> {
 
     protected final double maximum;
     protected double current;
@@ -33,8 +35,8 @@ public abstract class Movement {
     public abstract boolean diesOnWater();
 
     public abstract boolean canAttackFromWater();
-    
+
     public double getMovementRange() {
-    	return this.current;
+        return this.current;
     }
 }

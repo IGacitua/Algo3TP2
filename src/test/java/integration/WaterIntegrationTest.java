@@ -87,7 +87,7 @@ public class WaterIntegrationTest {
         // Arrange
         Unit mech = UnitFactory.createCombatMek();
         Position targetPos = new Position(2, 0);
-        Unit enemy = new Unit(Team.Enemy, null, 2, new Grounded(1));
+        Unit enemy = new Unit(, Team.Enemy, null, 2, new Grounded(1), null);
 
         gameMap.tryPlaceUnit(mech, waterPosition);
         gameMap.tryPlaceUnit(enemy, targetPos);

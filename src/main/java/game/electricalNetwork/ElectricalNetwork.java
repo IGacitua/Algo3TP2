@@ -1,6 +1,8 @@
 package game.electricalNetwork;
 
-public class ElectricalNetwork {
+import game.utils.observer.Observable;
+
+public class ElectricalNetwork extends Observable<Integer> {
     private int power;
 
     public ElectricalNetwork(int startingPower) {
@@ -11,11 +13,13 @@ public class ElectricalNetwork {
         return power;
     }
 
-    private void setPower(int value) {
+    public void setPower(int value) {
         power = value;
         if (power < 0) {
             power = 0;
         }
+
+        notifyObservers(power);
     }
 
     public void modifyPower(int amount) {

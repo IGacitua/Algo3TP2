@@ -40,4 +40,8 @@ public class Water extends Cell {
         return hasUnit(Unit::canAttackFromWater);
     }
 
+    @Override
+    public String getColorHex() {
+        return "#2222B5"; // Blue
+    }
 }

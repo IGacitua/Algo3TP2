@@ -36,34 +36,34 @@ public class UnitFactory {
 
     public static Unit createCombatMek() {
         Weapon weapon = new Punch();
-        return new Unit(Team.Player, weapon, 3, new Hover(3), new PlayerBehavior());
+        return new Unit("P", Team.Player, weapon, 3, new Hover(3), new PlayerBehavior());
     }
 
     public static Unit createCannonMek() {
         Weapon weapon = new Cannon();
-        return new Unit(Team.Player, weapon, 3, new Hover(3), new PlayerBehavior());
+        return new Unit("C", Team.Player, weapon, 3, new Hover(3), new PlayerBehavior());
     }
 
     public static Unit createArtilleryMek() {
         Weapon weapon = new Artillery();
-        return new Unit(Team.Player, weapon, 2, new Hover(3), new PlayerBehavior());
+        return new Unit("A", Team.Player, weapon, 2, new Hover(3), new PlayerBehavior());
     }
 
     // Vek
 
     public static Unit createHopperVek() {
         Weapon weapon = null; // TODO: Bite Weapon!
-        return new Unit(Team.Enemy, weapon, 2, new Grounded(3), new EnemyBehavior());
+        return new Unit("H", Team.Enemy, weapon, 2, new Grounded(3), new EnemyBehavior());
     }
 
     public static Unit createFireflyVek() {
         Weapon weapon = new AcidShot();
-        return new Unit(Team.Enemy, weapon, 3, new Grounded(2), new EnemyBehavior());
+        return new Unit("F", Team.Enemy, weapon, 3, new Grounded(2), new EnemyBehavior());
     }
 
     public static Unit createHornetVek() {
         Weapon weapon = null; // TODO: Sting Weapon!
-        return new Unit(Team.Enemy, weapon, 2, new Flying(4), new EnemyBehavior());
+        return new Unit("S", Team.Enemy, weapon, 2, new Flying(4), new EnemyBehavior());
     }
 
     // Creation

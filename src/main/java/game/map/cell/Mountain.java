@@ -27,4 +27,8 @@ public class Mountain extends Cell {
         return false;
     }
 
+    @Override
+    public String getColorHex() {
+        return "#452813"; // Brown
+    }
 }

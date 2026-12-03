@@ -24,4 +24,8 @@ public class Acid extends Cell {
         unit.contaminate();
     }
 
+    @Override
+    public String getColorHex() {
+        return "#6CD948"; // Green
+    }
 }

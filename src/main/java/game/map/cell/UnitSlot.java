@@ -1,12 +1,13 @@
 package game.map.cell;
 
 import game.units.Unit;
+import game.utils.observer.Observable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-public class UnitSlot {
+public class UnitSlot extends Observable<Unit> {
     private final int maximumUnits;
     private final List<Unit> containedUnits;
 
@@ -25,6 +26,7 @@ public class UnitSlot {
             return false;
         }
         containedUnits.add(unit);
+        notifyObservers(unit);
         return true;
     }
 
@@ -39,7 +41,15 @@ public class UnitSlot {
         if (containedUnits.isEmpty()) {
             return null;
         }
-        return containedUnits.remove(containedUnits.size() - 1);
+        
+        Unit unit = containedUnits.get(containedUnits.size() - 1);
+        containedUnits.remove(containedUnits.size() - 1);
+
+        if (containedUnits.isEmpty()) {
+            notifyObservers(null);
+        }
+
+        return unit;
     }
 
     public boolean isFull() {

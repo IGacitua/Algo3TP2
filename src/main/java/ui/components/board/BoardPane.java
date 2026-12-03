@@ -1,4 +1,4 @@
-package ui.board;
+package ui.components.board;
 
 import javafx.scene.layout.GridPane;
 

@@ -1,6 +1,7 @@
 package game.units;
 
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class HealthTest {
@@ -9,7 +10,7 @@ public class HealthTest {
     public void testHealthStartsAtMaximum() {
         Health health = new Health(3);
 
-        assertEquals(3, health.getCurrent());
+        assertEquals(3, health.getValue());
         assertEquals(3, health.getMaximum());
         assertTrue(health.isAlive());
     }
@@ -23,7 +24,7 @@ public class HealthTest {
         health.receiveDamage(2);
 
         // Assert: check of the unit status
-        assertEquals(1, health.getCurrent());
+        assertEquals(1, health.getValue());
         assertTrue(health.isAlive());
     }
 
@@ -36,7 +37,7 @@ public class HealthTest {
         health.receiveDamage(5);
 
         // Assert
-        assertEquals(0, health.getCurrent());
+        assertEquals(0, health.getValue());
         assertFalse(health.isAlive());
     }
 
@@ -50,7 +51,7 @@ public class HealthTest {
         health.receiveDamage(1);
 
         // Assert
-        assertEquals(2, health.getCurrent());
+        assertEquals(2, health.getValue());
         assertTrue(health.isAlive());
     }
 
@@ -72,6 +73,6 @@ public class HealthTest {
         });
 
         // The health should be the same as before the failed action
-        assertEquals(3, health.getCurrent());
+        assertEquals(3, health.getValue());
     }
 }

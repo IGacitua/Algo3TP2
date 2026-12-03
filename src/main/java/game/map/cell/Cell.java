@@ -2,6 +2,7 @@ package game.map.cell;
 
 import game.position.Position;
 import game.units.Unit;
+import game.utils.observer.Observer;
 
 import java.util.function.Predicate;
 
@@ -130,5 +131,13 @@ public class Cell {
 
     public boolean hasUnitThatCanAttack() {
         return hasUnit();
+    }
+
+    public void observeUnit(Observer<Unit> observer) {
+        unitSlot.addObserver(observer);
+    }
+
+    public String getColorHex() {
+        return "#C7CFC4";
     }
 }

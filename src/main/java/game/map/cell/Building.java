@@ -71,4 +71,9 @@ public class Building extends Cell {
         return super.canPlaceUnit(unit, pushed);
     }
 
+    @Override
+    public String getColorHex() {
+        // TODO: Some distinction for destroyed buildings.
+        return "#403E3C"; // Dark gray
+    }
 }

@@ -1,47 +1,50 @@
 package game.units;
 
-public class Health {
+import game.utils.observer.Observable;
 
+public class Health extends Observable<Integer> {
     private final int maximum;
     private int current;
 
     public Health(int maximum) {
         if (maximum <= 0) {
-            throw new IllegalArgumentException(
-                    "Maximum health must be positive"
-            );
+            throw new IllegalArgumentException("Maximum health must be positive");
         }
 
-        this.maximum = maximum;
         this.current = maximum;
-    }
-
-    public void receiveDamage(int amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("Damage cannot be negative");
-        }
-
-        current = Math.max(0, current - amount);
-    }
-
-    public boolean isAlive() {
-        return current > 0;
-    }
-
-    public int getCurrent() {
-        return current;
+        this.maximum = maximum;
     }
 
     public int getMaximum() {
         return maximum;
     }
 
-    public void kill() {
-        current = 0;
+    public int getValue() {
+        return current;
+    }
+
+    public void setValue(int amount) {
+        if (amount < 0 || amount > maximum) {
+            throw new IllegalArgumentException("Health value must be between 0 and maximum health");
+        }
+        current = amount;
+        notifyObservers(current);
     }
 
     public boolean isDamaged() {
         return maximum > current;
+    }
+
+    public boolean isAlive() {
+        return current > 0;
+    }
+
+    public void receiveDamage(int amount) {
+        setValue(Math.max(0, getValue() - amount));
+    }
+
+    public void kill() {
+        setValue(0);
     }
 }
 

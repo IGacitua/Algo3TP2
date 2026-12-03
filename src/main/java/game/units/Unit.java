@@ -10,11 +10,13 @@ import game.units.actions.UnitAction;
 import game.units.behavior.Behavior;
 import game.units.movement.Movement;
 import game.units.weapons.Weapon;
+import game.utils.observer.Observer;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Unit {
+    private final String label;
     private final Health health;
     private final Movement movement;
     private final Weapon weapon;
@@ -23,15 +25,12 @@ public class Unit {
 
     private boolean contaminated = false;
 
-    public Unit(Team team, Weapon weapon, int maximumHealth, Movement movement) {
-        this(team, weapon, maximumHealth, movement, null);
-    }
-
-    public Unit(Team team, Weapon weapon, int maximumHealth, Movement movement, Behavior behavior) {
+    public Unit(String label, Team team, Weapon weapon, int maximumHealth, Movement movement, Behavior behavior) {
         if (movement == null) {
             throw new IllegalArgumentException("Movement type cannot be null");
         }
 
+        this.label = label;
         this.team = team;
         this.health = new Health(maximumHealth);
         this.movement = movement;
@@ -43,6 +42,10 @@ public class Unit {
         if (behavior != null) {
             behavior.executePhase(this, origin, map, planner);
         }
+    }
+
+    public String getLabel() {
+        return label;
     }
 
     // Team
@@ -64,7 +67,11 @@ public class Unit {
     // HP
 
     public int getHealth() {
-        return health.getCurrent();
+        return health.getValue();
+    }
+
+    public int getMaximumHealth() {
+        return health.getMaximum();
     }
 
     public void dealDamage(int amount) {
@@ -142,5 +149,17 @@ public class Unit {
             return new ArrayList<>();
         }
         return this.weapon.getTargetablePositions(map, origin, ignoredPos);
+    }
+
+    // Observers
+
+    public void observeHealth(Observer<Integer> observer) {
+        this.health.addObserver(observer);
+        this.health.notifyAll();
+    }
+
+    public void observeMovement(Observer<Double> observer) {
+        this.movement.addObserver(observer);
+        this.movement.notifyAll();
     }
 }
