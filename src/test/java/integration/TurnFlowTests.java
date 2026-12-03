@@ -83,8 +83,8 @@ public class TurnFlowTests {
         Weapon firstWeapon = Mockito.mock(Weapon.class);
         Weapon secondWeapon = Mockito.mock(Weapon.class);
 
-        Unit mockVek1 = new Unit(, Team.Enemy, firstWeapon, 3, new Grounded(3), new EnemyBehavior());
-        Unit mockVek2 = new Unit(, Team.Enemy, secondWeapon, 3, new Grounded(3), new EnemyBehavior());
+        Unit mockVek1 = new Unit("T", Team.Enemy, firstWeapon, 3, new Grounded(3), new EnemyBehavior());
+        Unit mockVek2 = new Unit("T", Team.Enemy, secondWeapon, 3, new Grounded(3), new EnemyBehavior());
 
         this.gameMap.tryPlaceUnit(mockVek1, VEK1_POS);
         this.gameMap.tryPlaceUnit(mockVek2, VEK2_POS);

@@ -13,7 +13,7 @@ public class UnitTest {
     @Test
     public void testDamageReducesUnitHealth() {
         // Arrange
-        Unit unit = new Unit(, Team.Player, Mockito.mock(Weapon.class), 3, Mockito.mock(Movement.class), null);
+        Unit unit = new Unit("T", Team.Player, Mockito.mock(Weapon.class), 3, Mockito.mock(Movement.class), null);
 
         // Act
         unit.dealDamage(1);
@@ -25,7 +25,7 @@ public class UnitTest {
     @Test
     public void testUnitCanHaveCustomMaximumHealth() {
         // Arrange
-        Unit unit = new Unit(, Team.Player, Mockito.mock(Weapon.class), 5, Mockito.mock(Movement.class), null);
+        Unit unit = new Unit("T", Team.Player, Mockito.mock(Weapon.class), 5, Mockito.mock(Movement.class), null);
 
         // Act
         unit.dealDamage(1);
@@ -37,7 +37,7 @@ public class UnitTest {
     @Test
     public void testUnitCanReceiveDifferentAmountsOfDamage() {
         // Arrange
-        Unit unit = new Unit(, Team.Player, Mockito.mock(Weapon.class), 5, Mockito.mock(Movement.class), null);
+        Unit unit = new Unit("T", Team.Player, Mockito.mock(Weapon.class), 5, Mockito.mock(Movement.class), null);
 
         // Act
         unit.dealDamage(2);
@@ -49,7 +49,7 @@ public class UnitTest {
     @Test
     public void testUnitDiesWhenHealthReachesZero() {
         // Arrange
-        Unit unit = new Unit(, Team.Player, Mockito.mock(Weapon.class), 3, Mockito.mock(Movement.class), null);
+        Unit unit = new Unit("T", Team.Player, Mockito.mock(Weapon.class), 3, Mockito.mock(Movement.class), null);
 
         // Act
         unit.dealDamage(3);
@@ -62,7 +62,7 @@ public class UnitTest {
     @Test
     public void testContaminatedUnitReceivesDoubleDamage() {
         // Arrange
-        Unit unit = new Unit(, Team.Player, Mockito.mock(Weapon.class), 10, new Grounded(1), null);
+        Unit unit = new Unit("T", Team.Player, Mockito.mock(Weapon.class), 10, new Grounded(1), null);
 
         // Act
         unit.contaminate();
@@ -75,7 +75,7 @@ public class UnitTest {
     @Test
     public void testContaminationDoesNotStack() {
         // Arrange
-        Unit unit = new Unit(, Team.Player, Mockito.mock(Weapon.class), 10, new Grounded(1), null);
+        Unit unit = new Unit("T", Team.Player, Mockito.mock(Weapon.class), 10, new Grounded(1), null);
 
         // Act
         unit.contaminate();
@@ -105,7 +105,7 @@ public class UnitTest {
 
     @Test
     public void testFlyingUnitCannotBeContaminated() {
-        Unit unit = new Unit(, Team.Player, null, 10, new Flying(1), null);
+        Unit unit = new Unit("T", Team.Player, null, 10, new Flying(1), null);
 
         unit.contaminate();
         unit.dealDamage(2);
@@ -115,19 +115,19 @@ public class UnitTest {
 
     @Test
     public void testFlyingUnitCanMoveToWaterWhenNotPushed() {
-        Unit unit = new Unit(, Team.Player, null, 3, new Flying(1), null);
+        Unit unit = new Unit("T", Team.Player, null, 3, new Flying(1), null);
         assertTrue(unit.canMoveToWater(false));
     }
 
     @Test
     public void testFlyingUnitCanMoveToWaterWhenPushed() {
-        Unit unit = new Unit(, Team.Player, null, 3, new Flying(1), null);
+        Unit unit = new Unit("T", Team.Player, null, 3, new Flying(1), null);
         assertTrue(unit.canMoveToWater(true));
     }
 
     @Test
     public void testGroundedUnitCannotMoveToWaterWhenNotPushed() {
-        Unit unit = new Unit(, Team.Player, Mockito.mock(Weapon.class), 3, Mockito.mock(Movement.class), null);
+        Unit unit = new Unit("T", Team.Player, Mockito.mock(Weapon.class), 3, Mockito.mock(Movement.class), null);
 
         assertFalse(unit.canMoveToWater(false));
     }
@@ -135,7 +135,7 @@ public class UnitTest {
     
     @Test
     public void testGroundedUnitCanBeContaminated() {
-        Unit unit = new Unit(, Team.Player, Mockito.mock(Weapon.class), 10, new Grounded(1), null);
+        Unit unit = new Unit("T", Team.Player, Mockito.mock(Weapon.class), 10, new Grounded(1), null);
 
         unit.contaminate();
         unit.dealDamage(2);
@@ -145,7 +145,7 @@ public class UnitTest {
 
     @Test
     public void testUnitCanBeKilledInstantly() {
-        Unit unit = new Unit(, Team.Player, Mockito.mock(Weapon.class), 10, Mockito.mock(Movement.class), null);
+        Unit unit = new Unit("T", Team.Player, Mockito.mock(Weapon.class), 10, Mockito.mock(Movement.class), null);
 
         unit.kill();
 
