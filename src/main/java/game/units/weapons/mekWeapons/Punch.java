@@ -1,33 +1,21 @@
 package game.units.weapons.mekWeapons;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import game.map.GameMap;
 import game.position.Position;
 import game.position.direction.OrthogonalDirection;
-import game.units.weapons.Weapon;
+import game.units.weapons.AdjacentWeapon;
 
-public class Punch implements Weapon {
+public class Punch extends AdjacentWeapon {
 
     private static final int DAMAGE = 2;
 
-    @Override
-    public boolean attack(GameMap map, Position origin, Position target) {
-        if (origin.getOrthogonalDistance(target) != 1.0) {
-            throw new IllegalArgumentException("Punch can only target an orthogonally adjacent tile.");
-        }
-
-        OrthogonalDirection pushDirection = origin.getDirectionTo(target);
-        map.attackCell(target, DAMAGE);
-        map.pushUnit(target, pushDirection);
-        return true;
+    public Punch() {
+        super(DAMAGE);
     }
 
-	@Override
-	public List<Position> getTargetablePositions(GameMap map, Position origin) {
-		// TODO Auto-generated method stub
-		return new ArrayList<>();
-	}
-
+    @Override
+    protected void onHit(GameMap map, Position origin, Position target) {
+        OrthogonalDirection pushDirection = origin.getDirectionTo(target);
+        map.pushUnit(target, pushDirection);
+    }
 }
