@@ -11,6 +11,8 @@ import game.units.weapons.mekWeapons.Artillery;
 import game.units.weapons.mekWeapons.Cannon;
 import game.units.weapons.mekWeapons.Punch;
 import game.units.weapons.vekWeapons.AcidShot;
+import game.units.weapons.vekWeapons.Bite;
+import game.units.weapons.vekWeapons.Sting;
 
 public class UnitFactory {
 
@@ -32,7 +34,7 @@ public class UnitFactory {
         VEK_HORNET = "V_HOR";
     }
 
-    // Mek
+
 
     public static Unit createCombatMek() {
         Weapon weapon = new Punch();
@@ -49,11 +51,10 @@ public class UnitFactory {
         return new Unit("A", Team.Player, weapon, 2, new Hover(3), new PlayerBehavior());
     }
 
-    // Vek
-
     public static Unit createHopperVek() {
-        Weapon weapon = null; // TODO: Bite Weapon!
-        return new Unit("H", Team.Enemy, weapon, 2, new Grounded(3), new EnemyBehavior());
+        Weapon weapon = new Bite();
+        return new Unit("H", Team.Enemy, weapon, 2,
+                new Grounded(3), new EnemyBehavior());
     }
 
     public static Unit createFireflyVek() {
@@ -62,11 +63,10 @@ public class UnitFactory {
     }
 
     public static Unit createHornetVek() {
-        Weapon weapon = null; // TODO: Sting Weapon!
-        return new Unit("S", Team.Enemy, weapon, 2, new Flying(4), new EnemyBehavior());
+        Weapon weapon = new Sting();
+        return new Unit("S", Team.Enemy, weapon, 2,
+                new Flying(4), new EnemyBehavior());
     }
-
-    // Creation
 
     public Unit createUnit(String unitID) {
         Unit unit = null;
