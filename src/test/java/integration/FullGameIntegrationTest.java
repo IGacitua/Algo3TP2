@@ -4,6 +4,7 @@ import game.battle.BattleManager;
 import game.battle.BattleState;
 import game.battle.TurnManager;
 import game.battle.TurnPhase;
+import game.battle.planning.AttackPlanner;
 import game.battle.planning.EmergencePlanner;
 import game.electricalNetwork.ElectricalNetwork;
 import game.map.GameMap;
@@ -15,6 +16,7 @@ import game.map.cell.Water;
 import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
 import game.position.direction.East;
+import game.units.Team;
 import game.units.Unit;
 import game.units.UnitFactory;
 import game.units.actions.UnitAction;
@@ -82,11 +84,13 @@ public class FullGameIntegrationTest {
         BattleManager battleManager = new BattleManager(map, network);
         TurnManager turnManager = battleManager.getTurnManager();
         EmergencePlanner emergencePlanner = battleManager.getEmergencePlanner();
+        AttackPlanner attackPlanner = battleManager.getAttackPlanner();
 
         assertEquals(1, turnManager.getTurnCount());
         assertEquals(TurnPhase.ENEMY, turnManager.getCurrentPhase());
         assertEquals(BattleState.ONGOING, battleManager.getBattleResult());
 
+        // --- TURNO 1 ---
         // Fase enemiga, contaminación por ácido y deshacer movimiento
         battleManager.startTurn();
         assertEquals(TurnPhase.PLAYER, turnManager.getCurrentPhase());
@@ -144,7 +148,7 @@ public class FullGameIntegrationTest {
         assertTrue(map.hasUnitAt(waterPos));
         assertTrue(hornetVek.isAlive());
 
-        // Bloqueo de emergencia y cierre de fase del jugador
+        // Bloqueo de emergencia y cierre de fase del jugador (Turno 1 -> Turno 2)
         emergencePlanner.announceEmergence(emergencePos, emergingVek);
         Unit blockerMech = UnitFactory.createCannonMek();
         assertTrue(map.tryPlaceUnit(blockerMech, emergencePos));
@@ -156,5 +160,102 @@ public class FullGameIntegrationTest {
         assertFalse(emergencePlanner.getPlannedEmergences().isEmpty());
         assertEquals(2, turnManager.getTurnCount());
         assertEquals(TurnPhase.ENEMY, turnManager.getCurrentPhase());
+
+        // --- TURNO 2 ---
+        // Resolución de ataques planificados y emergencia exitosa
+        map.getCellAt(emergencePos).popUnit();
+        map.tryPlaceUnit(blockerMech, new Position(5, 5));
+
+        battleManager.startTurn();
+        assertEquals(TurnPhase.PLAYER, turnManager.getCurrentPhase());
+        assertFalse(attackPlanner.getPlannedAttacks().isEmpty());
+
+        battleManager.endPlayerTurn();
+        assertTrue(attackPlanner.getPlannedAttacks().isEmpty());
+        assertTrue(map.hasUnitAt(emergencePos));
+        assertTrue(emergencePlanner.getPlannedEmergences().isEmpty());
+        assertEquals(3, turnManager.getTurnCount());
+        assertEquals(TurnPhase.ENEMY, turnManager.getCurrentPhase());
+
+        // --- TURNOS 3, 4 Y 5 ---
+        // Secuencia de turnos hasta victoria 
+        // Se eliminan todas las unidades enemigas para asegurar la victoria del jugador.
+        for (OccupiedCell cell : map.getOccupiedCells()) {
+            Unit unit = cell.getUnit();
+            if (unit.isInTeam(Team.Enemy)) {
+                unit.kill();
+                map.getCellAt(cell.getPosition()).popUnit();
+            }
+        }
+
+        for (int i = 3; i <= 5; i++) {
+            assertEquals(BattleState.ONGOING, battleManager.getBattleResult());
+            assertEquals(i, turnManager.getTurnCount());
+            assertEquals(TurnPhase.ENEMY, turnManager.getCurrentPhase());
+
+            battleManager.startTurn();
+            assertEquals(TurnPhase.PLAYER, turnManager.getCurrentPhase());
+
+            battleManager.endPlayerTurn();
+        }
+
+        assertEquals(6, turnManager.getTurnCount());
+        assertEquals(BattleState.VICTORY, battleManager.getBattleResult());
+    }
+
+    @Test 
+    public void fullMatchEndsInDefeatWhenElectricalNetworkReachesZero() throws PositionOutOfBoundsException {
+        ElectricalNetwork network = new ElectricalNetwork(1);
+        Position buildingPos = new Position(3, 2);
+        Cell[][] cells = createBaseGrid(GRID_SIZE, GRID_SIZE);
+        cells[buildingPos.getX()][buildingPos.getY()] = new Building(buildingPos, network);
+
+        GameMap map = new GameMap(cells);
+        Unit combatMech = UnitFactory.createCombatMek();
+        Unit fireflyVek = UnitFactory.createFireflyVek();
+
+        assertTrue(map.tryPlaceUnit(combatMech, new Position(0, 0)));
+        assertTrue(map.tryPlaceUnit(fireflyVek, new Position(3, 1)));
+
+        BattleManager battleManager = new BattleManager(map, network);
+        assertEquals(BattleState.ONGOING, battleManager.getBattleResult());
+
+        // Fase enemiga y ataque al edificio que reduce la red eléctrica a cero
+        battleManager.startTurn();
+        assertEquals(1, battleManager.getAttackPlanner().getPlannedAttacks().size());
+
+        battleManager.endPlayerTurn();
+        assertEquals(0, network.getPower());
+        assertEquals(BattleState.DEFEAT, battleManager.getBattleResult());
+    }
+
+    @Test 
+    public void fullMatchEndsInDefeatWhenAllPlayerUnitsAreDestroyed() throws PositionOutOfBoundsException {
+        ElectricalNetwork network = new ElectricalNetwork(INITIAL_POWER);
+        GameMap map = new GameMap(createBaseGrid(GRID_SIZE, GRID_SIZE));
+
+        Unit combatMech = UnitFactory.createCombatMek();
+        Unit cannonMech = UnitFactory.createCannonMek();
+        Unit artilleryMech = UnitFactory.createArtilleryMek();
+
+        assertTrue(map.tryPlaceUnit(combatMech, new Position(0, 0)));
+        assertTrue(map.tryPlaceUnit(cannonMech, new Position(1, 0)));
+        assertTrue(map.tryPlaceUnit(artilleryMech, new Position(2, 0)));
+
+        BattleManager battleManager = new BattleManager(map, network);
+        battleManager.startTurn();
+
+        // Destrucción de todas las unidades del jugador
+        combatMech.kill();
+        assertFalse(combatMech.isAlive());
+        assertEquals(BattleState.ONGOING, battleManager.getBattleResult());
+
+        cannonMech.kill();
+        assertFalse(cannonMech.isAlive());
+        assertEquals(BattleState.ONGOING, battleManager.getBattleResult());
+
+        artilleryMech.kill();
+        assertFalse(artilleryMech.isAlive());
+        assertEquals(BattleState.DEFEAT, battleManager.getBattleResult());
     }
 }
