@@ -12,7 +12,7 @@ import javafx.scene.layout.RowConstraints;
 import ui.components.information.unit.UnitInformation;
 
 public class MekInformationSection extends GridPane {
-    private static final String BACKGROUND_COLOR = "white";
+    private static final String BACKGROUND_COLOR = "powderblue";
 
     // The pane is divided into at least this many slots; more units make the slots shrink.
     private static final int DEFAULT_SLOTS = 3;

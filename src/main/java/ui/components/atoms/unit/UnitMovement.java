@@ -12,6 +12,6 @@ public class UnitMovement extends Label implements Observer<Double> {
 
     @Override
     public void notify(Double data) {
-        this.setText(data.toString());
+        this.setText(data.toString() + "m");
     }
 }

@@ -21,6 +21,7 @@ public class InfoPane extends GridPane {
     // Space in pixels between the sections
     private static final double SECTION_GAP = 10;
     private static final double OUTER_PADDING = 10;
+    private static final String SECTION_BORDER = "-fx-border-color: black; -fx-border-width: 2;";
 
     public InfoPane(BattleManager battleManager) {
         setVgap(SECTION_GAP);
@@ -41,6 +42,7 @@ public class InfoPane extends GridPane {
 
         section.setMaxWidth(Double.MAX_VALUE);
         section.setMaxHeight(Double.MAX_VALUE);
+        section.setStyle(section.getStyle() + SECTION_BORDER);
         GridPane.setHgrow(section, Priority.ALWAYS);
         GridPane.setVgrow(section, Priority.ALWAYS);
 

@@ -5,7 +5,7 @@ import game.utils.observer.Observer;
 import javafx.scene.control.Label;
 
 public class UnitHealth extends Label implements Observer<Integer> {
-    private final int maximumHealth; // No debería cambiar nunca.
+    protected final int maximumHealth; // No debería cambiar nunca.
 
     public UnitHealth(Unit unit) {
         this.maximumHealth = unit.getMaximumHealth();
@@ -14,6 +14,6 @@ public class UnitHealth extends Label implements Observer<Integer> {
 
     @Override
     public void notify(Integer data) {
-        this.setText(data + "/" + maximumHealth);
+        this.setText(data + "/" + maximumHealth + " HP");
     }
 }
