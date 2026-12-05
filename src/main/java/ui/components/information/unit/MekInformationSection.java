@@ -1,4 +1,4 @@
-package ui.components.information;
+package ui.components.information.unit;
 
 import game.battle.BattleManager;
 import game.map.GameMap;
@@ -9,7 +9,6 @@ import javafx.geometry.Insets;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.RowConstraints;
-import ui.components.information.unit.UnitInformation;
 
 public class MekInformationSection extends GridPane {
     private static final String BACKGROUND_COLOR = "powderblue";
