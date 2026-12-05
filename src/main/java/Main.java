@@ -1,0 +1,50 @@
+import game.battle.BattleManager;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Pane;
+import javafx.stage.Stage;
+import ui.components.BoardPane;
+import ui.components.InfoPane;
+
+public class Main extends Application {
+
+    public static final int WINDOW_WIDTH = 640;
+    public static final int WINDOW_HEIGHT = 480;
+
+    private static final double INFORMATION_PANE_RATIO = 0.2;
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+
+    @Override
+    public void start(Stage stage) {
+        BattleManager manager = BattleManager.getInstance();
+
+        Pane leftPane = new InfoPane(manager);
+        Pane rightPane = new BoardPane();
+
+        GridPane root = new GridPane();
+
+        ColumnConstraints leftCol = new ColumnConstraints();
+        leftCol.setPercentWidth(INFORMATION_PANE_RATIO * 100);
+
+        ColumnConstraints rightCol = new ColumnConstraints();
+        rightCol.setPercentWidth((1 - INFORMATION_PANE_RATIO) * 100);
+
+        root.getColumnConstraints().addAll(leftCol, rightCol);
+        root.addRow(0, leftPane, rightPane);
+
+        // Make both panes fill their cells vertically
+        leftPane.setMaxHeight(Double.MAX_VALUE);
+        rightPane.setMaxHeight(Double.MAX_VALUE);
+        GridPane.setVgrow(leftPane, javafx.scene.layout.Priority.ALWAYS);
+        GridPane.setVgrow(rightPane, javafx.scene.layout.Priority.ALWAYS);
+
+        stage.setTitle("Split Window");
+        stage.setScene(new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT));
+        stage.show();
+    }
+}

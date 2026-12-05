@@ -152,4 +152,8 @@ public class GameMap {
     public List<OccupiedCell> getOccupiedCells() {
         return grid.getOccupiedCells();
     }
+
+    public List<OccupiedCell> getOccupiedCells(Predicate<Unit> condition) {
+        return grid.getOccupiedCells(condition);
+    }
 }

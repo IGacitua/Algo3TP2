@@ -5,6 +5,7 @@ import game.map.exceptions.NoPathException;
 import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
 import game.position.direction.*;
+import game.units.Unit;
 import game.utils.graph.Graph;
 
 import java.util.ArrayList;
@@ -74,6 +75,19 @@ public class CellGrid {
             for (int y = 0; y < matrix[x].length; y++) {
                 Cell cell = matrix[x][y];
                 if (cell.hasUnit()) {
+                    result.add(new OccupiedCell(new Position(x, y), cell.peekUnit()));
+                }
+            }
+        }
+        return result;
+    }
+
+    public List<OccupiedCell> getOccupiedCells(Predicate<Unit> condition) {
+        List<OccupiedCell> result = new ArrayList<>();
+        for (int x = 0; x < matrix.length; x++) {
+            for (int y = 0; y < matrix[x].length; y++) {
+                Cell cell = matrix[x][y];
+                if (cell.hasUnit(condition)) {
                     result.add(new OccupiedCell(new Position(x, y), cell.peekUnit()));
                 }
             }

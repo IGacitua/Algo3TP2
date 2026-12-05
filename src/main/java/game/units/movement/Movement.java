@@ -36,7 +36,7 @@ public abstract class Movement extends Observable<Double> {
 
     public abstract boolean canAttackFromWater();
 
-    public double getMovementRange() {
+    public double getRemainingMovement() {
         return this.current;
     }
 }

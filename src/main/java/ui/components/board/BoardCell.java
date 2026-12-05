@@ -8,8 +8,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
-import ui.components.atoms.unit.UnitHealthBar;
-import ui.components.atoms.unit.UnitLabel;
 
 public class BoardCell extends StackPane implements Observer<Unit> {
 
@@ -47,6 +45,7 @@ public class BoardCell extends StackPane implements Observer<Unit> {
     }
 
     private void showUnit(Unit unit) {
+        /*
         content.getChildren().clear();
         if (unit == null)
             return;
@@ -56,6 +55,7 @@ public class BoardCell extends StackPane implements Observer<Unit> {
         bar.setMaxWidth(barWidth);
 
         content.getChildren().addAll(new UnitLabel(unit), bar);
+        */
     }
 
     private void updateColor() {

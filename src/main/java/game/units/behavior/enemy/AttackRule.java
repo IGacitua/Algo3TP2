@@ -36,9 +36,9 @@ public abstract class AttackRule implements BehaviorRule {
 
         return bestPos == null ? null : buildPlan(unit, unitPosition, bestPos, bestTarget);
     }
-    
+
     private Collection<Position> getCandidatePositions(Unit unit, Position unitPosition, GameMap map) {
-        Collection<Position> positions = new ArrayList<>(map.getReachablePositions(unitPosition, unit.getMovementRange()));
+        Collection<Position> positions = new ArrayList<>(map.getReachablePositions(unitPosition, unit.getRemainingMovement()));
         if (!positions.contains(unitPosition)) {
             positions.add(unitPosition);
         }

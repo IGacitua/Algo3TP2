@@ -10,7 +10,7 @@ public class Observable<T> {
         observers.add(observer);
     }
 
-    protected final void notifyObservers(T data) {
+    public final void notifyObservers(T data) {
         for (Observer<T> observer : observers) {
             observer.notify(data);
         }

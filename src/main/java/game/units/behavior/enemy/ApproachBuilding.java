@@ -11,7 +11,7 @@ public class ApproachBuilding implements BehaviorRule {
 
     @Override
     public List<UnitAction> evaluate(Unit unit, Position unitPosition, GameMap map) {
-        List<Position> positions = map.getReachablePositions(unitPosition, unit.getMovementRange());
+        List<Position> positions = map.getReachablePositions(unitPosition, unit.getRemainingMovement());
         Position bestPos = findClosestPositionToTarget(map, positions);
 
         return bestPos == null

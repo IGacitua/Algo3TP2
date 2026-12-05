@@ -26,8 +26,10 @@ public class UnitHealthBar extends Pane implements Observer<Integer> {
     private final ObjectProperty<DoubleFunction<Paint>> colorFunction =
             new SimpleObjectProperty<>(r -> Color.hsb(r * 120, 0.85, 0.9)); // red -> green
 
-    public UnitHealthBar(Unit unit, double width, double height) {
-        setPrefSize(width, height);
+    public UnitHealthBar(Unit unit, double height) {
+        setPrefHeight(height);
+        setMinHeight(height);
+        setMinWidth(0);
 
         Rectangle background = new Rectangle();
         background.setFill(Color.LIGHTGRAY);

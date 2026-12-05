@@ -140,8 +140,8 @@ public class Unit {
         return this.movement.canAttackFromWater();
     }
 
-    public double getMovementRange() {
-        return this.movement.getMovementRange();
+    public double getRemainingMovement() {
+        return this.movement.getRemainingMovement();
     }
 
     public List<Position> getTargetablePositions(GameMap map, Position origin, Position ignoredPos) {
@@ -155,11 +155,11 @@ public class Unit {
 
     public void observeHealth(Observer<Integer> observer) {
         this.health.addObserver(observer);
-        this.health.notifyAll();
+        this.health.notifyObservers(getHealth());
     }
 
     public void observeMovement(Observer<Double> observer) {
         this.movement.addObserver(observer);
-        this.movement.notifyAll();
+        this.movement.notifyObservers(getRemainingMovement());
     }
 }
