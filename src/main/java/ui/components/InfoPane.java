@@ -7,8 +7,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.RowConstraints;
 import ui.components.information.LeftButtonsSection;
-import ui.components.information.PhaseInformationSection;
 import ui.components.information.network.NetworkInformationSection;
+import ui.components.information.phases.TurnInfo;
 import ui.components.information.unit.MekInformationSection;
 
 public class InfoPane extends GridPane {
@@ -31,7 +31,7 @@ public class InfoPane extends GridPane {
 
         addSection(new MekInformationSection(battleManager), 0, MEK_RATIO / total);
         addSection(new NetworkInformationSection(battleManager), 1, NETWORK_RATIO / total);
-        addSection(new PhaseInformationSection(), 2, PHASE_RATIO / total);
+        addSection(new TurnInfo(battleManager), 2, PHASE_RATIO / total);
         addSection(new LeftButtonsSection(), 3, BUTTON_RATIO / total);
     }
 
