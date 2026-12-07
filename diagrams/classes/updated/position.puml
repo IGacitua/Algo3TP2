@@ -1,0 +1,79 @@
+@startuml
+skinparam linetype polyline
+skinparam packageStyle rectangle
+skinparam nodesep 45
+skinparam ranksep 60
+skinparam classAttributeIconSize 0
+hide empty members
+
+<style>
+package {
+    Padding 25
+}
+</style>
+
+package "position" {
+    class Position {
+        - x : int
+        - y : int
+        + Position(x : int, y : int)
+        + getMoved(dx : int, dy : int) : Position
+        + getAdjacent(dir : OrthogonalDirection) : Position
+        + getDiagonalDistance(other : Position) : double
+        + getOrthogonalDistance(other : Position) : double
+        + getDirectionTo(other : Position) : OrthogonalDirection
+        + isCloserToOrigin(other : Position) : boolean
+    }
+}
+
+package "position.direction" {
+    abstract class OrthogonalDirection {
+        + {abstract} getDeltaX() : int
+        + {abstract} getDeltaY() : int
+        + {abstract} invert() : OrthogonalDirection
+    }
+
+    together {
+        class North {
+            + getDeltaX() : int
+            + getDeltaY() : int
+            + invert() : OrthogonalDirection
+        }
+
+        class South {
+            + getDeltaX() : int
+            + getDeltaY() : int
+            + invert() : OrthogonalDirection
+        }
+
+        class East {
+            + getDeltaX() : int
+            + getDeltaY() : int
+            + invert() : OrthogonalDirection
+        }
+
+        class West {
+            + getDeltaX() : int
+            + getDeltaY() : int
+            + invert() : OrthogonalDirection
+        }
+
+        class NoDirection {
+            + getDeltaX() : int
+            + getDeltaY() : int
+            + invert() : OrthogonalDirection
+        }
+    }
+}
+
+
+Position -down..> OrthogonalDirection
+
+
+OrthogonalDirection <|-- North
+OrthogonalDirection <|-- South
+OrthogonalDirection <|-- East
+OrthogonalDirection <|-- West
+OrthogonalDirection <|-- NoDirection
+
+@enduml

@@ -1,0 +1,105 @@
+@startuml
+skinparam linetype polyline
+skinparam packageStyle rectangle
+skinparam nodesep 55
+skinparam ranksep 60
+skinparam classAttributeIconSize 0
+hide empty members
+
+<style>
+package {
+    Padding 25
+}
+</style>
+
+package "units" {
+    class Unit {
+        - label : String
+        - contaminated : boolean
+        + Unit(label : String, team : Team, weapon : Weapon,\n maxHealth : int, movement : Movement, behavior : Behavior)
+        + executePhase(origin : Position, map : GameMap, planner : AttackPlanner)
+        + dealDamage(amount : int)
+        + contaminate()
+        + isAlive() : boolean
+        + getAttackAction(origin : Position, target : Position) : UnitAction
+        + getMovementAction(origin : Position, dest : Position) : UnitAction
+        + getTargetablePositions(map : GameMap, origin : Position, ignored : Position) : List<Position>
+    }
+
+    class Health {
+        - maximum : int
+        - current : int
+        + Health(maximum : int)
+        + receiveDamage(amount : int)
+        + isAlive() : boolean
+        + isDamaged() : boolean
+        + kill()
+    }
+
+    enum Team {
+        Player
+        Enemy
+    }
+}
+
+together {
+    interface Behavior <<units.behavior>>
+    interface Weapon <<units.weapons>>
+}
+
+package "units.movement" {
+    abstract class Movement {
+        # maximum : double
+        # current : double
+        + Movement(maxDistance : int)
+        + canMove(forced : boolean, cost : double) : boolean
+        + reduceMovement(value : double)
+        + resetRemainingMovement()
+        + {abstract} canBeContaminated() : boolean
+        + {abstract} canMoveToWater(pushed : boolean) : boolean
+        + {abstract} diesOnWater() : boolean
+        + {abstract} canAttackFromWater() : boolean
+    }
+
+    together {
+        class Grounded {
+            + Grounded(maxDistance : int)
+            + canBeContaminated() : boolean
+            + canMoveToWater(pushed : boolean) : boolean
+            + diesOnWater() : boolean
+            + canAttackFromWater() : boolean
+        }
+
+        class Hover {
+            + Hover(maxDistance : int)
+            + canBeContaminated() : boolean
+            + canMoveToWater(pushed : boolean) : boolean
+            + diesOnWater() : boolean
+            + canAttackFromWater() : boolean
+        }
+
+        class Flying {
+            + Flying(maxDistance : int)
+            + canBeContaminated() : boolean
+            + canMoveToWater(pushed : boolean) : boolean
+            + diesOnWater() : boolean
+            + canAttackFromWater() : boolean
+        }
+    }
+}
+
+
+Unit "1" *-right-> "1" Health
+Unit -left-> "1" Team : team
+
+
+Unit -right--> "1" Behavior
+Unit -right--> "1" Weapon
+Unit -down--> "1" Movement
+
+
+Movement <|-- Grounded
+Movement <|-- Hover
+Movement <|-- Flying
+
+@enduml

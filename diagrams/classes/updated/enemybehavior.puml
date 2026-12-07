@@ -1,0 +1,71 @@
+@startuml
+skinparam linetype polyline
+skinparam packageStyle rectangle
+skinparam nodesep 55
+skinparam ranksep 60
+skinparam classAttributeIconSize 0
+hide empty members
+
+<style>
+package {
+    Padding 25
+}
+</style>
+
+package "units.behavior" {
+    interface Behavior {
+        + executePhase(unit : Unit, origin : Position, map : GameMap, planner : AttackPlanner)
+    }
+}
+
+package "units.behavior.enemy" {
+    class EnemyBehavior {
+        + announceAttack(unit : Unit, origin : Position, target : Position, planner : AttackPlanner)
+    }
+
+    interface BehaviorRule {
+        + evaluate(vek : Unit, origin : Position, map : GameMap) : List<UnitAction>
+    }
+
+    abstract class AttackRule {
+        # {abstract} isValidTarget(cell : Cell) : boolean
+    }
+
+    class ApproachBuilding{
+        - findClosestPositionToTarget(map : GameMap, positions : Iterable<Position>) : Position
+    }
+    
+    together {
+        class AttackBuilding {
+            # isValidTarget(cell : Cell) : boolean
+        }
+
+        class AttackPlayer {
+            # isValidTarget(cell : Cell) : boolean
+        }
+    }
+}
+
+interface UnitAction <<units.actions>>
+class AttackPlanner <<battle.planning>>
+class PlannedAttack <<battle.planning>>
+
+
+Behavior <|.. EnemyBehavior
+BehaviorRule <|.. AttackRule
+BehaviorRule <|.. ApproachBuilding
+
+
+AttackRule <|-- AttackBuilding
+AttackRule <|-- AttackPlayer
+
+
+EnemyBehavior "1" *-right--> "1..*" BehaviorRule
+
+
+EnemyBehavior -down..> UnitAction
+EnemyBehavior -down..> AttackPlanner
+EnemyBehavior -down..> PlannedAttack
+BehaviorRule -down..> UnitAction
+
+@enduml

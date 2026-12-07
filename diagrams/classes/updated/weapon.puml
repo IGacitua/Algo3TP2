@@ -1,0 +1,80 @@
+@startuml
+skinparam linetype polyline
+skinparam packageStyle rectangle
+skinparam nodesep 55
+skinparam ranksep 60
+skinparam classAttributeIconSize 0
+hide empty members
+
+<style>
+package {
+    Padding 25
+}
+</style>
+
+package "units.weapons" {
+    interface Weapon {
+        + attack(map : GameMap, origin : Position, target : Position) : boolean
+        + getTargetablePositions(map : GameMap, origin : Position) : List<Position>
+        + getTargetablePositions(map : GameMap, origin : Position, ignored : Position) : List<Position>
+    }
+
+    abstract class LineWeapon {
+        # fireAlongLine(map : GameMap, origin : Position, dir : OrthogonalDirection) : boolean
+        # {abstract} onHit(map : GameMap, hit : Position, dir : OrthogonalDirection)
+    }
+
+    abstract class AdjacentWeapon {
+        - damage : int
+        # AdjacentWeapon(damage : int)
+        # onHit(map : GameMap, origin : Position, target : Position)
+    }
+
+    package "mekWeapons" {
+        class Artillery {
+            - {static} DAMAGE : int
+            - {static} MIN_RANGE : int
+        }
+
+        class Cannon {
+            - {static} DAMAGE : int
+            # onHit(map : GameMap, hit : Position, dir : OrthogonalDirection)
+        }
+
+        class Punch {
+            - {static} DAMAGE : int
+            # onHit(map : GameMap, origin : Position, target : Position)
+        }
+    }
+
+    package "vekWeapons" {
+        class AcidShot {
+            - {static} DAMAGE : int
+            # onHit(map : GameMap, hit : Position, dir : OrthogonalDirection)
+        }
+
+        class Bite {
+            - {static} DAMAGE : int
+            + Bite()
+        }
+
+        class Sting {
+            - {static} DAMAGE : int
+            + Sting()
+        }
+    }
+}
+
+
+Weapon <|.. LineWeapon
+Weapon <|.. AdjacentWeapon
+Weapon <|.. Artillery
+
+LineWeapon <|-- Cannon
+LineWeapon <|-- AcidShot
+
+AdjacentWeapon <|-- Punch
+AdjacentWeapon <|-- Bite
+AdjacentWeapon <|-- Sting
+
+@enduml

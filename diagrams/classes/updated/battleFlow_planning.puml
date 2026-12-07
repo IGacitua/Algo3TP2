@@ -1,0 +1,114 @@
+@startuml
+skinparam linetype polyline
+skinparam packageStyle rectangle
+skinparam nodesep 75
+skinparam ranksep 45
+skinparam classAttributeIconSize 0
+hide empty members
+
+<style>
+package {
+    Padding 25
+}
+</style>
+
+package "battle" {
+    class BattleManager {
+        - {static} instance : BattleManager
+        + {static} getInstance() : BattleManager
+        + startTurn()
+        + endPlayerTurn()
+        + getBattleResult() : BattleState
+    }
+
+    enum BattleState {
+        ONGOING
+        VICTORY
+        DEFEAT
+    }
+
+    class TurnManager {
+        - turnCount : int
+        + TurnManager(map : GameMap, emergencePlanner : EmergencePlanner, attackPlanner : AttackPlanner)
+        + startTurn()
+        + endPlayerTurn()
+        + executePlayerPhase()
+        + executeEnemyPhase()
+        + executeResolutionPhase()
+        + executeEmergencePhase()
+        + executeTeamPhase(team : Team)
+    }
+
+    enum TurnPhase {
+        PLAYER
+        ENEMY
+        RESOLUTION
+        EMERGENCE
+    }
+
+    together {
+        class EmergencePlanner {
+            + announceEmergence(position : Position, vek : Unit)
+            + resolveAll(map : GameMap)
+        }
+
+        class AttackPlanner {
+            + announceAttack(attack : PlannedAttack)
+            + resolveAll(map : GameMap)
+        }
+    }
+
+    together {
+        class PlannedEmergence {
+            - position : Position
+            + PlannedEmergence(position : Position, vek : Unit)
+            + tryEmerge(map : GameMap) : boolean
+        }
+
+        class PlannedAttack {
+            - origin : Position
+            - dx : int
+            - dy : int
+            + PlannedAttack(attacker : Unit, origin : Position, target : Position)
+            + executeFrom(currentPosition : Position, map : GameMap)
+        }
+    }
+}
+
+package "electricalNetwork" {
+    class ElectricalNetwork {
+        - maximumPower : int
+        - power : int
+        + ElectricalNetwork(maximumPower : int)
+        + getPower() : int
+        + modifyPower(amount : int)
+    }
+}
+
+together {
+    class GameMap <<map>>
+    class Unit <<units>>
+}
+
+BattleManager -left..> BattleState
+BattleManager -down-> "1" TurnManager
+BattleManager -down-> "1" EmergencePlanner
+BattleManager -down-> "1" AttackPlanner
+
+TurnManager -left-> "1" TurnPhase
+TurnManager -down-> "1" EmergencePlanner
+TurnManager -down-> "1" AttackPlanner
+
+EmergencePlanner "1" *-down-> "0..*" PlannedEmergence
+AttackPlanner "1" *-down-> "0..*" PlannedAttack
+
+BattleManager --> "1" ElectricalNetwork
+BattleManager -down-> "1" GameMap
+TurnManager -down-> "1" GameMap
+
+PlannedEmergence -down..> GameMap
+PlannedEmergence -down-> "1" Unit
+PlannedAttack -down..> GameMap
+PlannedAttack -down-> "1" Unit
+
+@enduml

@@ -1,0 +1,126 @@
+@startuml
+skinparam linetype polyline
+skinparam packageStyle rectangle
+skinparam nodesep 55
+skinparam ranksep 60
+skinparam classAttributeIconSize 0
+hide empty members
+
+<style>
+package {
+    Padding 25
+}
+</style>
+
+package "map" {
+    class GameMap {
+        + GameMap(cells : Cell[][])
+        + tryPlaceUnit(unit : Unit, pos : Position) : boolean
+        + moveUnit(origin : Position, dest : Position, mult : double) : boolean
+        + pushUnit(pos : Position, dir : OrthogonalDirection)
+        + pushAllAdjacent(target : Position)
+        + attackCell(target : Position, damage : int)
+        + getReachablePositions(pos : Position, radius : double) : List<Position>
+        + findFirstObstacle(origin : Position, dir : OrthogonalDirection) : Position
+        + findClosestVekTarget(origin : Position) : Position
+    }
+
+    class CellGrid {
+        + CellGrid(cells : Cell[][])
+        + getCell(pos : Position) : Cell
+        + replaceCell(pos : Position, newCell : Cell)
+        + getPath(origin : Position, dest : Position, req : Predicate) : List<Position>
+        + getCellsInRadius(center : Position, radius : double, req : Predicate) : List<Position>
+        + getNearestCell(center : Position, req : Predicate) : Position
+        + firstCellInLine(origin : Position, dir : OrthogonalDirection, req : Predicate) : Position
+        + getOccupiedCells() : List<OccupiedCell>
+    }
+
+    class OccupiedCell {
+        + OccupiedCell(position : Position, unit : Unit)
+        + getPosition() : Position
+        + getUnit() : Unit
+    }
+}
+
+package "map.cell" {
+    class Cell {
+        + Cell(position : Position)
+        + tryDamage(damage : int)
+        + canDamage() : boolean
+        + tryPlaceUnit(unit : Unit, pushed : boolean) : boolean
+        + canPlaceUnit(unit : Unit, pushed : boolean) : boolean
+        + moveUnit(dest : Cell, pushed : boolean, mult : double) : boolean
+        + isFull() : boolean
+        + isVekTarget() : boolean
+        + hasUnitThatCanAttack() : boolean
+        # createUnitSlot() : UnitSlot
+        # onDamaged(damage : int)
+        # onUnitPlaced(unit : Unit, pushed : boolean)
+    }
+
+    class UnitSlot {
+        - maximumUnits : int
+        + UnitSlot(maximumUnits : int)
+        + tryPlace(unit : Unit) : boolean
+        + popUnit() : Unit
+        + damage(damage : int)
+        + isFull() : boolean
+    }
+
+    together {
+        class Building {
+            # isDestroyed : boolean
+            + Building(position : Position, network : ElectricalNetwork)
+            + canDamage() : boolean
+            + isVekTarget() : boolean
+            + canPlaceUnit(unit : Unit, pushed : boolean) : boolean
+            # onDamaged(damage : int)
+            # onUnitPlaced(unit : Unit, pushed : boolean)
+            # destroyBuilding()
+        }
+
+        class Water {
+            + Water(position : Position)
+            + canPlaceUnit(unit : Unit, pushed : boolean) : boolean
+            + hasUnitThatCanAttack() : boolean
+            # onUnitPlaced(unit : Unit, pushed : boolean)
+        }
+
+        class Acid {
+            + Acid(position : Position)
+            # onUnitPlaced(unit : Unit, pushed : boolean)
+        }
+
+        class Mountain {
+            + Mountain(position : Position)
+            + canDamage() : boolean
+            # createUnitSlot() : UnitSlot
+        }
+    }
+}
+
+class Position <<position>>
+class ElectricalNetwork <<electricalNetwork>>
+class Unit <<units>>
+
+
+GameMap "1" *-right-> "1" CellGrid
+CellGrid "1" *-down-> "1..*" Cell
+CellGrid -right..> OccupiedCell
+
+
+Cell "1" *-right-> "1" UnitSlot
+Building -up-|> Cell
+Water -up-|> Cell
+Acid -up-|> Cell
+Mountain -up-|> Cell
+
+
+UnitSlot "1" o-right--> "0..*" Unit
+OccupiedCell -right--> "1" Unit
+OccupiedCell -down--> "1" Position
+Cell -right--> "1" Position
+Building -down--> "1" ElectricalNetwork
+
+@enduml

@@ -1,0 +1,102 @@
+@startuml
+skinparam linetype polyline
+skinparam packageStyle rectangle
+skinparam nodesep 55
+skinparam ranksep 60
+skinparam classAttributeIconSize 0
+hide empty members
+
+<style>
+package {
+    Padding 25
+}
+</style>
+
+package "units.behavior" {
+    interface Behavior {
+        + executePhase(unit : Unit, origin : Position, map : GameMap, planner : AttackPlanner)
+    }
+}
+
+package "units.behavior.player" {
+    class PlayerBehavior {
+        + PlayerBehavior(undoTracker : TurnUndoTracker)
+        + executeAction(action : UnitAction, map : GameMap)
+        + executeMove(action : MoveAction, map : GameMap)
+        + executeAttack(action : AttackAction, map : GameMap)
+        + undoMovement(map : GameMap)
+    }
+
+    class TurnUndoTracker {
+        - undoUsed : boolean
+        + consumeUndo()
+        + reset()
+        + isUndoAvailable() : boolean
+    }
+}
+
+package "units.behavior.player.state" {
+    interface TurnState {
+        + move(action : MoveAction, map : GameMap) : TurnState
+        + attack(action : AttackAction, map : GameMap) : TurnState
+        + undo(map : GameMap, undoTracker : TurnUndoTracker) : TurnState
+    }
+
+    together {
+        class ReadyState
+
+        class MovedState {
+            + MovedState(previousMovement : MoveAction)
+        }
+
+        class FinishedState
+    }
+}
+
+package "units.actions" {
+    interface UnitAction {
+        + tryExecute(map : GameMap) : boolean
+        + executeWith(behavior : PlayerBehavior, map : GameMap)
+        + executeWith(behavior : EnemyBehavior, unit : Unit, map : GameMap, planner : AttackPlanner)
+    }
+
+    class MoveAction {
+        - unit : Unit
+        - origin : Position
+        - destination : Position
+        - wasCleanBeforeMove : boolean
+        + MoveAction(unit : Unit, origin : Position, destination : Position)
+        + undoExecution(map : GameMap)
+        + getDestination() : Position
+    }
+
+    class AttackAction {
+        - weapon : Weapon
+        - origin : Position
+        - target : Position
+        + AttackAction(weapon : Weapon, origin : Position, target : Position)
+    }
+}
+
+
+Behavior <|.. PlayerBehavior
+
+TurnState <|.. ReadyState
+TurnState <|.. MovedState
+TurnState <|.. FinishedState
+
+UnitAction <|.. MoveAction
+UnitAction <|.. AttackAction
+
+
+PlayerBehavior -right-> "1" TurnUndoTracker
+PlayerBehavior "1" *-down-> "1" TurnState
+MovedState -right-> "1" MoveAction
+
+
+PlayerBehavior -right..> UnitAction
+UnitAction -left..> PlayerBehavior
+TurnState -up..> TurnUndoTracker
+TurnState -right..> UnitAction
+
+@enduml
