@@ -38,7 +38,8 @@ public class Unit {
         this.behavior = behavior;
     }
 
-    public void executePhase(Position origin, GameMap map, AttackPlanner planner) throws PositionOutOfBoundsException {
+    public void executeBehavior(Position origin, GameMap map, AttackPlanner planner) throws PositionOutOfBoundsException {
+        this.resetMovementDistance();
         if (behavior != null) {
             behavior.executePhase(this, origin, map, planner);
         }
@@ -116,7 +117,7 @@ public class Unit {
 
     // Movement
 
-    public void resetMovementDistance() {
+    private void resetMovementDistance() {
         this.movement.resetRemainingMovement();
     }
 

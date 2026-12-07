@@ -1,8 +1,8 @@
 package game.battle;
 
 public enum TurnPhase {
-    PLAYER,
     ENEMY,
+    PLAYER,
     RESOLUTION,
     EMERGENCE
 }

@@ -42,7 +42,6 @@ public class MoveAction implements UnitAction {
     public void undoExecution(GameMap map) throws PositionOutOfBoundsException {
         // Mover de destino a origen, devolviendo consumo de movimiento.
         map.moveUnit(this.destination, this.origin, -1.0);
-        this.unit.resetMovementDistance();
 
         if (this.wasCleanBeforeMove) {
             this.unit.removeContamination();
