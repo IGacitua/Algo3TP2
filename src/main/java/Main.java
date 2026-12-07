@@ -19,12 +19,9 @@ public class Main extends Application {
         launch(args);
     }
 
-    @Override
-    public void start(Stage stage) {
-        BattleManager manager = BattleManager.getInstance();
-
+    private static void setupUI(BattleManager manager, Stage stage) {
         Pane leftPane = new InfoPane(manager);
-        Pane rightPane = new BoardPane();
+        Pane rightPane = new BoardPane(manager);
 
         GridPane root = new GridPane();
 
@@ -46,5 +43,12 @@ public class Main extends Application {
         stage.setTitle("Split Window");
         stage.setScene(new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT));
         stage.show();
+    }
+
+    @Override
+    public void start(Stage stage) {
+        BattleManager manager = BattleManager.getInstance();
+        setupUI(manager, stage);
+        manager.startTurn();
     }
 }

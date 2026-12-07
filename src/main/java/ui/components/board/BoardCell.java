@@ -11,31 +11,37 @@ import javafx.scene.shape.Rectangle;
 
 public class BoardCell extends StackPane implements Observer<Unit> {
 
+    private static final double BORDER_WIDTH = 1;
+
     private final Cell cell;
-    private final double size;
-    private final Rectangle background;
+    private final Rectangle background = new Rectangle();
     private final VBox content = new VBox(4);
+
+    private double size;
+    private Unit currentUnit;
 
     public BoardCell(Cell cell, double size) {
         this.cell = cell;
-        this.size = size;
 
-        // Make the cell a fixed square
-        setMinSize(size, size);
-        setPrefSize(size, size);
-        setMaxSize(size, size);
-
-        background = new Rectangle(size, size);
-        background.setStroke(javafx.scene.paint.Color.GRAY);
+        background.setStroke(Color.BLACK);
+        background.setStrokeWidth(BORDER_WIDTH);
 
         content.setAlignment(Pos.CENTER);
         content.setPickOnBounds(false);
 
         getChildren().addAll(background, content);
 
+        applySize(size);
         updateColor();
         showUnit(cell.peekUnit());
         cell.observeUnit(this);
+    }
+    
+    public void setCellSize(double newSize) {
+        if (newSize == size)
+            return;
+        applySize(newSize);
+        showUnit(currentUnit);
     }
 
     @Override
@@ -44,18 +50,22 @@ public class BoardCell extends StackPane implements Observer<Unit> {
         showUnit(unit);
     }
 
+    private void applySize(double newSize) {
+        this.size = newSize;
+        setMinSize(newSize, newSize);
+        setPrefSize(newSize, newSize);
+        setMaxSize(newSize, newSize);
+        background.setWidth(newSize);
+        background.setHeight(newSize);
+    }
+
     private void showUnit(Unit unit) {
-        /*
+        currentUnit = unit;
         content.getChildren().clear();
         if (unit == null)
             return;
 
-        double barWidth = size * 0.8;
-        UnitHealthBar bar = new UnitHealthBar(unit, barWidth, 8);
-        bar.setMaxWidth(barWidth);
-
-        content.getChildren().addAll(new UnitLabel(unit), bar);
-        */
+        content.getChildren().add(new CellUnitData(unit, size));
     }
 
     private void updateColor() {

@@ -47,6 +47,10 @@ public class GameMap {
         cell.contaminateUnit();
     }
 
+    public Cell[][] getBoard() {
+        return grid.getBoard();
+    }
+
     // Units
 
     public boolean hasUnitAt(Position position) throws PositionOutOfBoundsException {
@@ -156,4 +160,6 @@ public class GameMap {
     public List<OccupiedCell> getOccupiedCells(Predicate<Unit> condition) {
         return grid.getOccupiedCells(condition);
     }
+
+
 }

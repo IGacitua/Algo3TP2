@@ -1,15 +1,27 @@
 package ui.components;
 
+import game.battle.BattleManager;
+import game.map.cell.Cell;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Label;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import ui.components.board.BoardDisplay;
 
 public class BoardPane extends VBox {
 
-    public BoardPane() {
+    private static final double PADDING = 10;
+
+    public BoardPane(BattleManager battleManager) {
         setAlignment(Pos.CENTER);
-        setPadding(new Insets(10));
-        getChildren().add(new Label("Right side"));
+        setPadding(new Insets(PADDING));
+
+        Cell[][] board = battleManager.getBoard();
+
+        BoardDisplay display = new BoardDisplay(board);
+        VBox.setVgrow(display, Priority.ALWAYS); // take all the height inside the padding
+        display.setMaxWidth(Double.MAX_VALUE);   // and all the width
+
+        getChildren().add(display);
     }
 }

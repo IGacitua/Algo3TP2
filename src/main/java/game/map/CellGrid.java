@@ -47,6 +47,10 @@ public class CellGrid {
 
     // Cell Access
 
+    public Cell[][] getBoard() {
+        return matrix;
+    }
+
     public Cell getCell(Position position) throws PositionOutOfBoundsException {
         int x = position.getX();
         int y = position.getY();
@@ -152,4 +156,6 @@ public class CellGrid {
         int y = position.getY();
         return x >= 0 && x < matrix.length && y >= 0 && y < matrix[x].length;
     }
+
+
 }

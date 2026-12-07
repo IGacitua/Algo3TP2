@@ -5,6 +5,7 @@ import game.battle.planning.EmergencePlanner;
 import game.electricalNetwork.ElectricalNetwork;
 import game.map.GameMap;
 import game.map.OccupiedCell;
+import game.map.cell.Cell;
 import game.map.creation.CellFactory;
 import game.map.creation.MapImporter;
 import game.map.exceptions.PositionOutOfBoundsException;
@@ -109,5 +110,9 @@ public class BattleManager {
 
     public EmergencePlanner getEmergencePlanner() {
         return this.emergencePlanner;
+    }
+
+    public Cell[][] getBoard() {
+        return this.battleMap.getBoard();
     }
 }

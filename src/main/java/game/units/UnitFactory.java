@@ -34,37 +34,35 @@ public class UnitFactory {
         VEK_HORNET = "V_HOR";
     }
 
-
-
     public static Unit createCombatMek() {
         Weapon weapon = new Punch();
-        return new Unit("P", Team.Player, weapon, 3, new Hover(3), new PlayerBehavior());
+        return new Unit("Com", Team.Player, weapon, 3, new Hover(3), new PlayerBehavior());
     }
 
     public static Unit createCannonMek() {
         Weapon weapon = new Cannon();
-        return new Unit("C", Team.Player, weapon, 3, new Hover(3), new PlayerBehavior());
+        return new Unit("Can", Team.Player, weapon, 3, new Hover(3), new PlayerBehavior());
     }
 
     public static Unit createArtilleryMek() {
         Weapon weapon = new Artillery();
-        return new Unit("A", Team.Player, weapon, 2, new Hover(3), new PlayerBehavior());
+        return new Unit("Art", Team.Player, weapon, 2, new Hover(3), new PlayerBehavior());
     }
 
     public static Unit createHopperVek() {
         Weapon weapon = new Bite();
-        return new Unit("H", Team.Enemy, weapon, 2,
+        return new Unit("Hop", Team.Enemy, weapon, 2,
                 new Grounded(3), new EnemyBehavior());
     }
 
     public static Unit createFireflyVek() {
         Weapon weapon = new AcidShot();
-        return new Unit("F", Team.Enemy, weapon, 3, new Grounded(2), new EnemyBehavior());
+        return new Unit("Fly", Team.Enemy, weapon, 3, new Grounded(2), new EnemyBehavior());
     }
 
     public static Unit createHornetVek() {
         Weapon weapon = new Sting();
-        return new Unit("S", Team.Enemy, weapon, 2,
+        return new Unit("Hor", Team.Enemy, weapon, 2,
                 new Flying(4), new EnemyBehavior());
     }
 
