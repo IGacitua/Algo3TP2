@@ -1,8 +1,12 @@
 package game.units;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import game.map.exceptions.InvalidMapFileException;
 import game.units.behavior.enemy.EnemyBehavior;
 import game.units.behavior.player.PlayerBehavior;
+import game.units.behavior.player.TurnUndoTracker;
 import game.units.movement.Flying;
 import game.units.movement.Grounded;
 import game.units.movement.Hover;
@@ -24,6 +28,9 @@ public class UnitFactory {
     private final String VEK_FIREFLY;
     private final String VEK_HORNET;
 
+    private final TurnUndoTracker undoTracker = new TurnUndoTracker();
+    private final List<PlayerBehavior> playerBehaviors = new ArrayList<>();
+
     public UnitFactory() {
         MEK_COMBAT = "M_COM";
         MEK_CANNON = "M_CAN";
@@ -35,18 +42,30 @@ public class UnitFactory {
     }
 
     public static Unit createCombatMek() {
+        return createCombatMek(new PlayerBehavior());
+    }
+
+    public static Unit createCombatMek(PlayerBehavior behavior) {
         Weapon weapon = new Punch();
-        return new Unit("Com", Team.Player, weapon, 3, new Hover(3), new PlayerBehavior());
+        return new Unit("Com", Team.Player, weapon, 3, new Hover(3), behavior);
     }
 
     public static Unit createCannonMek() {
+        return createCannonMek(new PlayerBehavior());
+    }
+
+    public static Unit createCannonMek(PlayerBehavior behavior) {
         Weapon weapon = new Cannon();
-        return new Unit("Can", Team.Player, weapon, 3, new Hover(3), new PlayerBehavior());
+        return new Unit("Can", Team.Player, weapon, 3, new Hover(3), behavior);
     }
 
     public static Unit createArtilleryMek() {
+        return createArtilleryMek(new PlayerBehavior());
+    }
+
+    public static Unit createArtilleryMek(PlayerBehavior behavior) {
         Weapon weapon = new Artillery();
-        return new Unit("Art", Team.Player, weapon, 2, new Hover(3), new PlayerBehavior());
+        return new Unit("Art", Team.Player, weapon, 2, new Hover(3), behavior);
     }
 
     public static Unit createHopperVek() {
@@ -70,13 +89,19 @@ public class UnitFactory {
         Unit unit = null;
 
         if (unitID.equals(MEK_COMBAT)) {
-            unit = createCombatMek();
+            PlayerBehavior behavior = new PlayerBehavior(undoTracker);
+            unit = createCombatMek(behavior);
+            registerPlayerBehavior(unit, behavior);
         }
         if (unitID.equals(MEK_CANNON)) {
-            unit = createCannonMek();
+            PlayerBehavior behavior = new PlayerBehavior(undoTracker);
+            unit = createCannonMek(behavior);
+            registerPlayerBehavior(unit, behavior);
         }
         if (unitID.equals(MEK_ARTILLERY)) {
-            unit = createArtilleryMek();
+            PlayerBehavior behavior = new PlayerBehavior(undoTracker);
+            unit = createArtilleryMek(behavior);
+            registerPlayerBehavior(unit, behavior);
         }
         if (unitID.equals(VEK_HOPPER)) {
             unit = createHopperVek();
@@ -93,5 +118,14 @@ public class UnitFactory {
         }
 
         return unit;
+    }
+
+    public List<PlayerBehavior> getPlayerBehaviors() {
+        return playerBehaviors;
+    }
+
+    private void registerPlayerBehavior(Unit unit, PlayerBehavior behavior) {
+        behavior.setUnit(unit);
+        playerBehaviors.add(behavior);
     }
 }
