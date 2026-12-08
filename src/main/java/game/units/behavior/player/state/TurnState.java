@@ -14,4 +14,8 @@ public interface TurnState {
     TurnState undo(GameMap map, TurnUndoTracker undoTracker) throws PositionOutOfBoundsException;
 
     boolean canUndo(TurnUndoTracker undoTracker);
+
+    boolean canMove();
+
+    boolean canAttack();
 }

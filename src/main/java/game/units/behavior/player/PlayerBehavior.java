@@ -75,4 +75,12 @@ public class PlayerBehavior implements Behavior {
         return this.state.canUndo(this.undoTracker);
     }
 
+    public boolean canMove() {
+        return this.state.canMove();
+    }
+
+    public boolean canAttack() {
+        return this.state.canAttack();
+    }
+
 }

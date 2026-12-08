@@ -26,5 +26,15 @@ public class FinishedState implements TurnState {
     public boolean canUndo(TurnUndoTracker undoTracker) {
         return false;
     }
+
+    @Override
+    public boolean canMove() {
+        return false;
+    }
+
+    @Override
+    public boolean canAttack() {
+        return false;
+    }
     
 }

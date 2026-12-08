@@ -34,4 +34,14 @@ public class ReadyState implements TurnState {
         return false;
     }
 
+    @Override
+    public boolean canMove() {
+        return true;
+    }
+
+    @Override
+    public boolean canAttack() {
+        return true;
+    }
+
 }

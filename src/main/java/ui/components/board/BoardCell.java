@@ -8,10 +8,15 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.input.MouseButton;
+import ui.controls.PlayerActionController;
+import game.position.Position;
 
 public class BoardCell extends StackPane implements Observer<Unit> {
 
     private static final double BORDER_WIDTH = 1;
+    private static final double HIGHLIGHT_BORDER_WIDTH = 3;
+    private static final Color MOVEMENT_COLOR = Color.LIMEGREEN;
 
     private final Cell cell;
     private final Rectangle background = new Rectangle();
@@ -70,5 +75,28 @@ public class BoardCell extends StackPane implements Observer<Unit> {
 
     private void updateColor() {
         background.setFill(Color.web(cell.getColorHex()));
+    }
+
+    public void connectController(PlayerActionController controller,
+                                  Position position) {
+        setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY) {
+                controller.selectUnit(currentUnit, position);
+            }
+        });
+    }
+
+    public void setHighlighted(boolean highlighted) {
+        if (highlighted) {
+            background.setStroke(MOVEMENT_COLOR);
+            background.setStrokeWidth(HIGHLIGHT_BORDER_WIDTH);
+        } else {
+            background.setStroke(Color.BLACK);
+            background.setStrokeWidth(BORDER_WIDTH);
+        }
+    }
+
+    public boolean hasPosition(Position position) {
+        return cell.hasPosition(position);
     }
 }

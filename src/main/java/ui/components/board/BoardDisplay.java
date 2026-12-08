@@ -2,6 +2,9 @@ package ui.components.board;
 
 import game.map.cell.Cell;
 import javafx.scene.layout.Pane;
+import ui.controls.PlayerActionController;
+import game.position.Position;
+import java.util.List;
 
 public class BoardDisplay extends Pane {
 
@@ -12,18 +15,21 @@ public class BoardDisplay extends Pane {
     /**
      * The matrix is indexed as cells[row][column].
      */
-    public BoardDisplay(Cell[][] board) {
+    public BoardDisplay(Cell[][] board,
+                        PlayerActionController controller) {
         this.rows = board.length;
         this.columns = rows == 0 ? 0 : board[0].length;
         this.cells = new BoardCell[rows][columns];
 
-        // Let the parent shrink or stretch this pane freely
         setMinSize(0, 0);
         setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < columns; c++) {
                 BoardCell boardCell = new BoardCell(board[r][c], 1);
+
+                boardCell.connectController(controller, new Position(r, c));
+
                 cells[r][c] = boardCell;
                 getChildren().add(boardCell);
             }
@@ -49,6 +55,17 @@ public class BoardDisplay extends Pane {
                 BoardCell cell = cells[r][c];
                 cell.setCellSize(size);
                 cell.resizeRelocate(offsetX + c * size, offsetY + r * size, size, size);
+            }
+        }
+    }
+
+    public void highlightPositions(List<Position> positions) {
+        for (BoardCell[] row : cells) {
+            for (BoardCell cell : row) {
+                boolean highlighted = positions.stream()
+                        .anyMatch(cell::hasPosition);
+
+                cell.setHighlighted(highlighted);
             }
         }
     }

@@ -38,4 +38,14 @@ public class MovedState implements TurnState {
         return undoTracker.isUndoAvailable();
     }
 
+    @Override
+    public boolean canMove() {
+        return false;
+    }
+
+    @Override
+    public boolean canAttack() {
+        return true;
+    }
+
 }

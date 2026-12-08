@@ -7,6 +7,7 @@ import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import ui.components.BoardPane;
 import ui.components.InfoPane;
+import ui.controls.PlayerActionController;
 
 public class Main extends Application {
 
@@ -20,8 +21,12 @@ public class Main extends Application {
     }
 
     private static void setupUI(BattleManager manager, Stage stage) {
-        Pane leftPane = new InfoPane(manager);
-        Pane rightPane = new BoardPane(manager);
+        InfoPane leftPane = new InfoPane(manager);
+
+        PlayerActionController controller =
+                new PlayerActionController(manager, leftPane);
+
+        Pane rightPane = new BoardPane(manager, controller);
 
         GridPane root = new GridPane();
 
