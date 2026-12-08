@@ -1,5 +1,8 @@
 package game.battle;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import game.battle.planning.AttackPlanner;
 import game.battle.planning.EmergencePlanner;
 import game.electricalNetwork.ElectricalNetwork;
@@ -11,10 +14,11 @@ import game.map.creation.MapImporter;
 import game.map.exceptions.PositionOutOfBoundsException;
 import game.units.Team;
 import game.units.UnitFactory;
+import game.units.behavior.player.PlayerBehavior;
 import game.utils.FileHandler;
 
 public class BattleManager {
-    private final static String MAP_FILE_PATH = "src/main/resources/maps/defaultMap.txt"; // TODO: Crear un mapa real. Actualmente es una copia de testMap0.txt
+    private final static String MAP_FILE_PATH = "src/main/resources/maps/defaultMap.txt"; 
     private final static int INITIAL_POWER = 5;
     private final static int MAX_TURNS = 5;
 
@@ -25,6 +29,7 @@ public class BattleManager {
     private final AttackPlanner attackPlanner;
     private final EmergencePlanner emergencePlanner;
     private final TurnManager turnManager;
+    private final List<PlayerBehavior> playerBehaviors;
 
     // Public constructor for testing purposes.
     public BattleManager(GameMap battleMap, ElectricalNetwork electricalNetwork) {
@@ -33,14 +38,17 @@ public class BattleManager {
         this.attackPlanner = new AttackPlanner();
         this.emergencePlanner = new EmergencePlanner();
         this.turnManager = new TurnManager(this.battleMap, this.attackPlanner, this.emergencePlanner);
+        this.playerBehaviors = new ArrayList<>();
     }
 
     // Private constructor for a real match.
     private BattleManager() {
         this.electricalNetwork = new ElectricalNetwork(INITIAL_POWER);
         CellFactory cellFactory = new CellFactory(this.electricalNetwork);
-        MapImporter importer = new MapImporter(FileHandler.getInstance(), cellFactory, new UnitFactory());
+        UnitFactory unitFactory = new UnitFactory();
+        MapImporter importer = new MapImporter(FileHandler.getInstance(), cellFactory, unitFactory);
         this.battleMap = importer.importMap(MAP_FILE_PATH);
+        this.playerBehaviors = unitFactory.getPlayerBehaviors();
         this.attackPlanner = new AttackPlanner();
         this.emergencePlanner = new EmergencePlanner();
         this.turnManager = new TurnManager(this.battleMap, this.attackPlanner, this.emergencePlanner);
@@ -114,5 +122,9 @@ public class BattleManager {
 
     public Cell[][] getBoard() {
         return this.battleMap.getBoard();
+    }
+
+    public List<PlayerBehavior> getPlayerBehaviors() {
+        return this.playerBehaviors;
     }
 }
