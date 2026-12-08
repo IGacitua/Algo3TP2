@@ -81,7 +81,7 @@ public class BoardCell extends StackPane implements Observer<Unit> {
                                   Position position) {
         setOnMouseClicked(event -> {
             if (event.getButton() == MouseButton.PRIMARY) {
-                controller.selectUnit(currentUnit, position);
+                controller.handleLeftClick(currentUnit, position);
             }
         });
     }

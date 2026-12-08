@@ -46,24 +46,39 @@ public class Graph<T> {
      * excluding start. The start value itself is never tested.
      */
     public List<T> getReachable(T start, Predicate<T> canEnter) {
+        return getReachable(start, canEnter, Integer.MAX_VALUE);
+    }
+
+    public List<T> getReachable(T start, Predicate<T> canEnter,
+                                double maxDistance) {
         GraphNode<T> startNode = getNode(start);
         List<T> result = new ArrayList<>();
-        boolean[] visited = new boolean[nodes.size()];
+
+        int[] distances = new int[nodes.size()];
+        Arrays.fill(distances, -1);
+
         Deque<GraphNode<T>> queue = new ArrayDeque<>();
 
-        visited[startNode.id] = true;
+        distances[startNode.id] = 0;
         queue.add(startNode);
 
         while (!queue.isEmpty()) {
             GraphNode<T> current = queue.poll();
-            for (GraphNode<T> next : current.neighbors) {
-                if (visited[next.id]) continue;
-                if (!canEnter.test(next.value)) continue;
-                visited[next.id] = true;
-                result.add(next.value);
-                queue.add(next);
+            int nextDistance = distances[current.id] + 1;
+
+            if (nextDistance <= maxDistance) {
+                for (GraphNode<T> next : current.neighbors) {
+                    if (distances[next.id] == -1
+                            && canEnter.test(next.value)) {
+
+                        distances[next.id] = nextDistance;
+                        result.add(next.value);
+                        queue.add(next);
+                    }
+                }
             }
         }
+
         return result;
     }
 

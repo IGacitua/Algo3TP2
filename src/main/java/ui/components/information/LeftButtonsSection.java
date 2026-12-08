@@ -18,10 +18,10 @@ public class LeftButtonsSection extends VBox implements Observer<Integer>{
 
     private static final String BACKGROUND_COLOR = "white";
 
-    private static final double PADDING = 10;
+    private static final double PADDING = 5;
     private static final double BUTTON_SPACING = 10;
-    private static final double HEIGHT_RATIO = 0.3; // fraction of the section's height
-    private static final String BUTTON_STYLE = "-fx-font-size: 16px;";
+    private static final double HEIGHT_RATIO = 0.8; // fraction of the section's height
+    private static final String BUTTON_STYLE =  "-fx-font-size: 12px;";
 
     private final Button undoButton = new Button("Undo Movement");
     private final BattleManager battleManager;

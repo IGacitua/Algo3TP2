@@ -11,7 +11,7 @@ import game.position.Position;
 import java.util.ArrayList;
 import java.util.List;
 import ui.components.board.BoardDisplay;
-
+import game.units.actions.UnitAction;
 public class PlayerActionController implements Observer<Integer> {
 
     private final BattleManager battleManager;
@@ -21,6 +21,7 @@ public class PlayerActionController implements Observer<Integer> {
     private PlayerBehavior selectedBehavior;
     private Position selectedOrigin;
     private BoardDisplay boardDisplay;
+    private List<Position> movementPositions = new ArrayList<>();
 
     public PlayerActionController(BattleManager battleManager,
                                   InfoPane infoPane) {
@@ -79,6 +80,8 @@ public class PlayerActionController implements Observer<Integer> {
         if (boardDisplay != null) {
             boardDisplay.highlightPositions(new ArrayList<>());
         }
+
+        movementPositions.clear();
     }
 
     @Override
@@ -91,16 +94,54 @@ public class PlayerActionController implements Observer<Integer> {
     }
 
     private void showMovementPositions() {
-        List<Position> positions = new ArrayList<>();
+        movementPositions = new ArrayList<>();
 
         if (selectedBehavior.canMove()) {
-            positions = battleManager.getBattleMap()
+            movementPositions = battleManager.getBattleMap()
                     .getReachablePositions(
                             selectedOrigin,
                             selectedUnit.getRemainingMovement()
                     );
         }
 
-        boardDisplay.highlightPositions(positions);
+        boardDisplay.highlightPositions(movementPositions);
+    }
+
+    public void handleLeftClick(Unit unit, Position position) {
+        if (!isPlayerTurn()) {
+            return;
+        }
+
+        if (movementPositions.contains(position)) {
+            moveSelectedUnit(position);
+        } else {
+            selectUnit(unit, position);
+        }
+    }
+
+    private void moveSelectedUnit(Position destination) {
+        if (selectedBehavior == null
+                || !selectedBehavior.canMove()) {
+            return;
+        }
+
+        UnitAction action = selectedUnit.getMovementAction(
+                selectedOrigin,
+                destination
+        );
+
+        selectedBehavior.executeAction(
+                action,
+                battleManager.getBattleMap()
+        );
+
+        if (battleManager.getBattleMap()
+                .getCellAt(destination).peekUnit() == selectedUnit) {
+
+            selectedOrigin = destination;
+        }
+
+        showMovementPositions();
+        infoPane.refreshUndoButton();
     }
 }

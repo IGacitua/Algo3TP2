@@ -101,16 +101,19 @@ public class CellGrid {
 
     // Graph Access
 
-    public List<Position> getCellsInRadius(Position center, double radius, Predicate<Cell> requirement) {
+    public List<Position> getCellsInRadius(
+            Position center, double radius,
+            Predicate<Cell> requirement) {
+
         if (!graph.contains(center)) {
             return new ArrayList<>();
         }
-        return graph.getReachable(center, position -> {
-            if (position.getDiagonalDistance(center) > radius) {
-                return false;
-            }
-            return requirement.test(getCell(position));
-        });
+
+        return graph.getReachable(
+                center,
+                position -> requirement.test(getCell(position)),
+                radius
+        );
     }
 
     public Position getNearestCell(Position center, Predicate<Cell> requirement) {

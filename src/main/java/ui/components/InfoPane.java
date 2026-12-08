@@ -17,7 +17,7 @@ public class InfoPane extends GridPane {
     private static final double MEK_RATIO = 5;
     private static final double NETWORK_RATIO = 1;
     private static final double PHASE_RATIO = 3;
-    private static final double BUTTON_RATIO = 1;
+    private static final double BUTTON_RATIO = 2;
 
     // Space in pixels between the sections
     private static final double SECTION_GAP = 10;

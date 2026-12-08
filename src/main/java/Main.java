@@ -11,10 +11,10 @@ import ui.controls.PlayerActionController;
 
 public class Main extends Application {
 
-    public static final int WINDOW_WIDTH = 640;
-    public static final int WINDOW_HEIGHT = 480;
+    public static final int WINDOW_WIDTH = 1200;
+    public static final int WINDOW_HEIGHT = 800;
 
-    private static final double INFORMATION_PANE_RATIO = 0.2;
+    private static final double INFORMATION_PANE_RATIO = 0.3;
 
     public static void main(String[] args) {
         launch(args);

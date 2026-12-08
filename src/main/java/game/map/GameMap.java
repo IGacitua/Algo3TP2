@@ -78,13 +78,24 @@ public class GameMap {
 
         List<Position> path;
         try {
-            path = grid.getPath(origin, destination, (c) -> !c.isFull());
+            path = grid.getPath(
+                    origin,
+                    destination,
+                    cell -> cell.canPlaceUnit(unit, false)
+            );
         } catch (NoPathException e) {
             return false;
         }
 
         // Check the whole trip up front so a unit never stops halfway for lack of movement.
+        double movementCost = path.size() * consumptionMultiplier;
+
         if (path.isEmpty()) {
+            return false;
+        }
+
+        if (consumptionMultiplier > 0
+                && !unit.canMove(false, movementCost)) {
             return false;
         }
 
@@ -131,7 +142,11 @@ public class GameMap {
         if (unit == null) {
             return new ArrayList<>();
         }
-        return grid.getCellsInRadius(unitPosition, radius, (c) -> !c.isFull());
+        return grid.getCellsInRadius(
+                unitPosition,
+                radius,
+                cell -> cell.canPlaceUnit(unit, false)
+        );
     }
 
     public Position findClosestVekTarget(Position origin) {
