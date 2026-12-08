@@ -15,6 +15,7 @@ import game.units.behavior.player.state.TurnState;
 public class PlayerBehavior implements Behavior {
     private final TurnUndoTracker undoTracker;
     private TurnState state;
+    private Unit unit;
 
     public PlayerBehavior() {
         this(new TurnUndoTracker());
@@ -26,6 +27,17 @@ public class PlayerBehavior implements Behavior {
         }
         this.undoTracker = undoTracker;
         this.state = new ReadyState();
+    }
+
+    public void setUnit(Unit unit) throws IllegalArgumentException {
+        if (unit == null) {
+            throw new IllegalArgumentException("Unit cannot be null");
+        }
+        this.unit = unit;
+    }
+
+    public boolean belongsTo(Unit unit) {
+        return this.unit == unit;
     }
 
     @Override
@@ -57,6 +69,10 @@ public class PlayerBehavior implements Behavior {
         } catch (PositionOutOfBoundsException e) {
             throw new IllegalStateException("Position out of bounds during undo movement: " + e.getMessage());
         }
+    }
+
+    public boolean canUndoMovement() {
+        return this.state.canUndo(this.undoTracker);
     }
 
 }
