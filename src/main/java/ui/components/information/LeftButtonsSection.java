@@ -1,5 +1,11 @@
 package ui.components.information;
 
+import game.battle.BattleManager;
+import game.battle.TurnManager;
+import game.battle.TurnPhase;
+import game.units.Unit;
+import game.units.behavior.player.PlayerBehavior;
+import game.utils.observer.Observer;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -8,7 +14,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-public class LeftButtonsSection extends VBox {
+public class LeftButtonsSection extends VBox implements Observer<Integer>{
 
     private static final String BACKGROUND_COLOR = "white";
 
@@ -18,18 +24,21 @@ public class LeftButtonsSection extends VBox {
     private static final String BUTTON_STYLE = "-fx-font-size: 16px;";
 
     private final Button undoButton = new Button("Undo Movement");
+    private final BattleManager battleManager;
+    private final TurnManager turnManager;
+    private PlayerBehavior selectedMech;
 
-    public LeftButtonsSection() {
+    public LeftButtonsSection(BattleManager battleManager) {
+        this.battleManager = battleManager;
+        this.turnManager = battleManager.getTurnManager();
+
         setAlignment(Pos.CENTER);
         setPadding(new Insets(PADDING));
         setStyle("-fx-background-color: " + BACKGROUND_COLOR + ";");
 
         Button quitButton = new Button("Quit Game");
         quitButton.setOnAction(e -> Platform.exit());
-
-        undoButton.setOnAction(e -> {
-            // TODO
-        });
+        undoButton.setOnAction(e -> undoSelectedMechMovement());    
 
         HBox row = new HBox(BUTTON_SPACING, quitButton, undoButton);
         row.setAlignment(Pos.CENTER);
@@ -46,6 +55,34 @@ public class LeftButtonsSection extends VBox {
         }
 
         getChildren().add(row);
+
+        this.turnManager.addObserver(this);
+        setUndoDisabled(true);
+    }
+
+    public void selectUnit(Unit unit) {
+        this.selectedMech = findPlayerBehavior(unit);
+        refreshUndoButton();
+    }
+
+    public void refreshUndoButton() {
+        setUndoDisabled(!canUndoSelectedMechMovement());
+    }
+
+    @Override 
+    public void notify(Integer phaseIndex) {
+        if (!isPlayerTurn()) {
+            this.selectedMech = null;
+        }
+        refreshUndoButton();
+    }
+
+    public void undoSelectedMechMovement() {
+        if (!canUndoSelectedMechMovement()) {
+            return;
+        }
+        this.selectedMech.undoMovement(battleManager.getBattleMap());
+        refreshUndoButton();
     }
 
     /**
@@ -53,5 +90,31 @@ public class LeftButtonsSection extends VBox {
      */
     public void setUndoDisabled(boolean disabled) {
         undoButton.setDisable(disabled);
+    }
+
+    private boolean canUndoSelectedMechMovement() {
+        if (!isPlayerTurn()) {
+            return false;
+        }
+        if (this.selectedMech == null) {
+            return false;
+        }
+        return this.selectedMech.canUndoMovement();
+    }
+
+    private boolean isPlayerTurn() {
+        return this.turnManager.getCurrentPhase() == TurnPhase.PLAYER;
+    }
+
+    /**
+     * Finds the PlayerBehavior associated with the given unit.
+     */
+    private PlayerBehavior findPlayerBehavior(Unit unit) {
+        for (PlayerBehavior behavior : battleManager.getPlayerBehaviors()) {
+            if (behavior.belongsTo(unit)) {
+                return behavior;
+            }
+        }
+        return null;
     }
 }

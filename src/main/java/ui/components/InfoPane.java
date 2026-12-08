@@ -1,6 +1,7 @@
 package ui.components;
 
 import game.battle.BattleManager;
+import game.units.Unit;
 import javafx.geometry.Insets;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
@@ -23,16 +24,27 @@ public class InfoPane extends GridPane {
     private static final double OUTER_PADDING = 10;
     private static final String SECTION_BORDER = "-fx-border-color: black; -fx-border-width: 2;";
 
+    private final LeftButtonsSection leftButtonsSection;
+
     public InfoPane(BattleManager battleManager) {
         setVgap(SECTION_GAP);
         setPadding(new Insets(OUTER_PADDING));
 
         double total = MEK_RATIO + NETWORK_RATIO + PHASE_RATIO + BUTTON_RATIO;
+        this.leftButtonsSection = new LeftButtonsSection(battleManager);
 
         addSection(new MekInformationSection(battleManager), 0, MEK_RATIO / total);
         addSection(new NetworkInformationSection(battleManager), 1, NETWORK_RATIO / total);
         addSection(new TurnInfo(battleManager), 2, PHASE_RATIO / total);
-        addSection(new LeftButtonsSection(), 3, BUTTON_RATIO / total);
+        addSection(this.leftButtonsSection, 3, BUTTON_RATIO / total);
+    }
+
+    public void selectUnit(Unit unit) {
+        this.leftButtonsSection.selectUnit(unit);
+    }
+
+    public void refreshUndoButton() {
+        this.leftButtonsSection.refreshUndoButton();
     }
 
     private void addSection(Region section, int row, double fraction) {
