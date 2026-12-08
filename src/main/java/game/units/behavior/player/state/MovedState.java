@@ -33,4 +33,9 @@ public class MovedState implements TurnState {
         return new ReadyState();
     }
 
+    @Override
+    public boolean canUndo(TurnUndoTracker undoTracker) {
+        return undoTracker.isUndoAvailable();
+    }
+
 }

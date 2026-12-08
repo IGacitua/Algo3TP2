@@ -29,4 +29,9 @@ public class ReadyState implements TurnState {
         throw new IllegalStateException("Cannot undo movement if no movement has been made.");
     }
 
+    @Override
+    public boolean canUndo(TurnUndoTracker undoTracker) {
+        return false;
+    }
+
 }

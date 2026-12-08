@@ -22,4 +22,9 @@ public class FinishedState implements TurnState {
         throw new IllegalStateException("Cannot undo movement after attacking.");
     }
 
+    @Override
+    public boolean canUndo(TurnUndoTracker undoTracker) {
+        return false;
+    }
+    
 }
