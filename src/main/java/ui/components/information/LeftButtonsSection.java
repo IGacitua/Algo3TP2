@@ -14,6 +14,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import game.battle.BattleState;
+import ui.components.BattleResultDialog;
 
 public class LeftButtonsSection extends VBox implements Observer<Integer>{
 
@@ -77,6 +78,7 @@ public class LeftButtonsSection extends VBox implements Observer<Integer>{
 
     public void refreshUndoButton() {
         setUndoDisabled(!canUndoSelectedMechMovement());
+        refreshEndTurnButton();
     }
 
     @Override
@@ -115,7 +117,8 @@ public class LeftButtonsSection extends VBox implements Observer<Integer>{
     }
 
     private boolean isPlayerTurn() {
-        return this.turnManager.getCurrentPhase() == TurnPhase.PLAYER;
+        return turnManager.getCurrentPhase() == TurnPhase.PLAYER
+                && battleManager.getBattleResult() == BattleState.ONGOING;
     }
 
     /**
@@ -131,8 +134,7 @@ public class LeftButtonsSection extends VBox implements Observer<Integer>{
     }
 
     private void endPlayerTurn() {
-        if (!isPlayerTurn()
-                || battleManager.getBattleResult() != BattleState.ONGOING) {
+        if (!isPlayerTurn()) {
             return;
         }
 
@@ -144,6 +146,8 @@ public class LeftButtonsSection extends VBox implements Observer<Integer>{
 
         refreshEndTurnButton();
         refreshUndoButton();
+
+        BattleResultDialog.show(battleManager.getBattleResult());
     }
 
     private void refreshEndTurnButton() {
