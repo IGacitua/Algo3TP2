@@ -1,8 +1,5 @@
 package game.battle;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import game.battle.planning.AttackPlanner;
 import game.battle.planning.EmergencePlanner;
 import game.electricalNetwork.ElectricalNetwork;
@@ -17,8 +14,11 @@ import game.units.UnitFactory;
 import game.units.behavior.player.PlayerBehavior;
 import game.utils.FileHandler;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class BattleManager {
-    private final static String MAP_FILE_PATH = "src/main/resources/maps/defaultMap.txt"; 
+    private final static String MAP_FILE_PATH = "src/main/resources/maps/defaultMap.txt";
     private final static int INITIAL_POWER = 5;
     private final static int MAX_TURNS = 5;
 
@@ -58,14 +58,7 @@ public class BattleManager {
         return instance;
     }
 
-    // Match flow 
-
-    public void startTurn() throws PositionOutOfBoundsException {
-        if (getBattleResult() != BattleState.ONGOING) {
-            return;
-        }
-        this.turnManager.startTurn();
-    }
+    // Match flow
 
     public void endPlayerTurn() throws PositionOutOfBoundsException {
         if (getBattleResult() != BattleState.ONGOING) {

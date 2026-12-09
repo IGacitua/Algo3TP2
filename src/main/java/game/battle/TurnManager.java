@@ -8,6 +8,9 @@ import game.units.Team;
 import game.units.Unit;
 import game.utils.observer.Observable;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 public class TurnManager extends Observable<Integer> {
     private static final int VEK_PHASE_INDEX = 0;
     private static final int MEK_PHASE_INDEX = 1;
@@ -18,8 +21,13 @@ public class TurnManager extends Observable<Integer> {
     private final AttackPlanner attackPlanner;
     private final EmergencePlanner emergencePlanner;
 
+    // Units that still have to act in the current team phase.
+    private final Deque<OccupiedCell> pendingUnits = new ArrayDeque<>();
+
     private TurnPhase currentPhase;
     private int turnCount;
+    private boolean phaseStarted;      // the phase has been announced (and its queue loaded)
+    private boolean waitingForPlayer;  // Mek phase finished, waiting for endPlayerTurn()
 
     public TurnManager(GameMap map, AttackPlanner attackPlanner, EmergencePlanner emergencePlanner) {
         this.map = map;
@@ -38,62 +46,53 @@ public class TurnManager extends Observable<Integer> {
         };
     }
 
-    public void startTurn() {
-        if (this.currentPhase != TurnPhase.ENEMY) {
-            return; // Only start a new turn if the previous turn has ended.
+    public void step() {
+        switch (currentPhase) {
+            case ENEMY: {
+                if (stepTeamPhase(VEK_PHASE_INDEX, Team.Enemy)) {
+                    moveTo(TurnPhase.PLAYER);
+                }
+                break;
+            }
+            case PLAYER: {
+                if (waitingForPlayer) {
+                    return;
+                }
+                if (stepTeamPhase(MEK_PHASE_INDEX, Team.Player)) {
+                    waitingForPlayer = true; // Chain stops here on purpose.
+                }
+                break;
+            }
+            case RESOLUTION: {
+                if (startPhase(RESOLUTION_PHASE_INDEX)) {
+                    return;
+                }
+                attackPlanner.resolveAll(map);
+                moveTo(TurnPhase.EMERGENCE);
+                break;
+            }
+            case EMERGENCE: {
+                if (startPhase(EMERGENCE_PHASE_INDEX)) {
+                    return;
+                }
+                emergencePlanner.resolveAll(map);
+                endTurn();
+                break;
+            }
         }
-        executeEnemyPhase();
     }
 
-    /**
-     * Manually ends the Player phase.
-     * Runs Resolution -> Emergence after which the turn is over and the next one can be started.
-     */
     public void endPlayerTurn() {
         if (this.currentPhase != TurnPhase.PLAYER) {
             return;
         }
-        executeResolutionPhase();
+        pendingUnits.clear();
+        waitingForPlayer = false;
+        moveTo(TurnPhase.RESOLUTION);
     }
 
-    // Vek phase -> Mek phase
-    public void executeEnemyPhase() {
-        this.currentPhase = TurnPhase.ENEMY;
-        notifyObservers(VEK_PHASE_INDEX);
-        executeTeamPhase(Team.Enemy);
-
-        executePlayerPhase();
-    }
-
-    // Mek phase -> (waits for endPlayerTurn())
-    public void executePlayerPhase() {
-        this.currentPhase = TurnPhase.PLAYER;
-        notifyObservers(MEK_PHASE_INDEX);
-        executeTeamPhase(Team.Player);
-        // Chain stops here on purpose.
-    }
-
-    // Resolution phase -> Emergence phase
-    public void executeResolutionPhase() {
-        this.currentPhase = TurnPhase.RESOLUTION;
-        notifyObservers(RESOLUTION_PHASE_INDEX);
-        attackPlanner.resolveAll(map);
-
-        executeEmergencePhase();
-    }
-
-    // Emergence phase -> end of turn
-    public void executeEmergencePhase() {
-        this.currentPhase = TurnPhase.EMERGENCE;
-        notifyObservers(EMERGENCE_PHASE_INDEX);
-        emergencePlanner.resolveAll(map);
-
-        endTurn();
-    }
-
-    private void endTurn() {
-        this.turnCount++;
-        this.currentPhase = TurnPhase.ENEMY; // Ready for startTurn()
+    public boolean isWaitingForPlayer() {
+        return waitingForPlayer;
     }
 
     public int getTurnCount() {
@@ -104,12 +103,42 @@ public class TurnManager extends Observable<Integer> {
         return this.currentPhase;
     }
 
-    private void executeTeamPhase(Team team) {
-        for (OccupiedCell cell : map.getOccupiedCells()) {
-            Unit unit = cell.getUnit();
-            if (unit.isInTeam(team)) {
-                unit.executeBehavior(cell.getPosition(), map, attackPlanner);
-            }
+    private boolean startPhase(int phaseIndex) {
+        if (phaseStarted) {
+            return false;
         }
+        phaseStarted = true;
+        notifyObservers(phaseIndex);
+        return true;
+    }
+
+    private boolean stepTeamPhase(int phaseIndex, Team team) {
+        if (startPhase(phaseIndex)) {
+            pendingUnits.clear();
+            pendingUnits.addAll(map.getOccupiedCells(u -> u.isInTeam(team)));
+            return false;
+        }
+
+        OccupiedCell cell = pendingUnits.poll();
+        if (cell == null) {
+            return true;
+        }
+
+        // Skip units that died or moved away since the queue was built.
+        Unit unit = cell.getUnit();
+        if (map.hasUnitAt(cell.getPosition(), u -> u == unit)) {
+            unit.executeBehavior(cell.getPosition(), map, attackPlanner);
+        }
+        return false;
+    }
+
+    private void moveTo(TurnPhase phase) {
+        this.currentPhase = phase;
+        this.phaseStarted = false;
+    }
+
+    private void endTurn() {
+        this.turnCount++;
+        moveTo(TurnPhase.ENEMY); // The next turn starts on the following step.
     }
 }

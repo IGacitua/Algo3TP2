@@ -1,10 +1,14 @@
 import game.battle.BattleManager;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import ui.components.BoardPane;
 import ui.components.InfoPane;
 import ui.controls.PlayerActionController;
@@ -15,6 +19,9 @@ public class Main extends Application {
     public static final int WINDOW_HEIGHT = 800;
 
     private static final double INFORMATION_PANE_RATIO = 0.3;
+
+    // Time between steps: phase changes and each individual unit action.
+    private static final Duration STEP_DELAY = Duration.millis(600);
 
     public static void main(String[] args) {
         launch(args);
@@ -50,10 +57,18 @@ public class Main extends Application {
         stage.show();
     }
 
+    private static void startTurnLoop(BattleManager manager) {
+        Timeline ticker = new Timeline(
+                new KeyFrame(STEP_DELAY, e -> manager.getTurnManager().step())
+        );
+        ticker.setCycleCount(Animation.INDEFINITE);
+        ticker.play();
+    }
+
     @Override
     public void start(Stage stage) {
         BattleManager manager = BattleManager.getInstance();
         setupUI(manager, stage);
-        manager.startTurn();
+        startTurnLoop(manager);
     }
 }

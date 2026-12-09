@@ -1,6 +1,7 @@
 package ui.components.information;
 
 import game.battle.BattleManager;
+import game.battle.BattleState;
 import game.battle.TurnManager;
 import game.battle.TurnPhase;
 import game.units.Unit;
@@ -13,16 +14,15 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import game.battle.BattleState;
 
-public class LeftButtonsSection extends VBox implements Observer<Integer>{
+public class LeftButtonsSection extends VBox implements Observer<Integer> {
 
     private static final String BACKGROUND_COLOR = "white";
 
     private static final double PADDING = 5;
     private static final double BUTTON_SPACING = 10;
     private static final double HEIGHT_RATIO = 0.8; // fraction of the section's height
-    private static final String BUTTON_STYLE =  "-fx-font-size: 12px;";
+    private static final String BUTTON_STYLE = "-fx-font-size: 12px;";
 
     private final Button undoButton = new Button("Undo Movement");
     private final Button endTurnButton = new Button("End Turn");
@@ -137,10 +137,6 @@ public class LeftButtonsSection extends VBox implements Observer<Integer>{
         }
 
         battleManager.endPlayerTurn();
-
-        if (battleManager.getBattleResult() == BattleState.ONGOING) {
-            battleManager.startTurn();
-        }
 
         refreshEndTurnButton();
         refreshUndoButton();

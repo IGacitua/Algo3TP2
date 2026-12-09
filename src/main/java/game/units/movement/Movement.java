@@ -1,8 +1,6 @@
 package game.units.movement;
 
-import game.utils.observer.Observable;
-
-public abstract class Movement extends Observable<Double> {
+public abstract class Movement {
 
     protected final double maximum;
     protected double current;

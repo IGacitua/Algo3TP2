@@ -41,6 +41,21 @@ public class TurnFlowTests {
     private Unit vek1;
     private Unit vek2;
 
+    // Runs the Vek phase and the Mek phase's units, stopping where the old startTurn()/executeEnemyPhase() did.
+    private void startTurn() {
+        while (!this.turnManager.isWaitingForPlayer()) {
+            this.turnManager.step();
+        }
+    }
+
+    // Ends the player phase and runs Resolution -> Emergence until the turn is over.
+    private void endPlayerTurn() {
+        this.turnManager.endPlayerTurn();
+        while (this.turnManager.getCurrentPhase() != TurnPhase.ENEMY) {
+            this.turnManager.step();
+        }
+    }
+
     @BeforeEach
     public void setUp() throws InvalidMapFileException, PositionOutOfBoundsException {
         this.mockNetwork = Mockito.mock(ElectricalNetwork.class);
@@ -70,7 +85,7 @@ public class TurnFlowTests {
         this.gameMap.tryPlaceUnit(vek2, VEK2_POS);
 
         // Act
-        this.turnManager.executeEnemyPhase();
+        startTurn();
 
         // Assert
         assertEquals(2, this.attackPlanner.getPlannedAttacks().size(), "Both Vek units should have announced their attacks during the enemy phase.");
@@ -83,6 +98,8 @@ public class TurnFlowTests {
         Weapon firstWeapon = Mockito.mock(Weapon.class);
         Weapon secondWeapon = Mockito.mock(Weapon.class);
 
+        startTurn();
+
         Unit mockVek1 = new Unit("T", Team.Enemy, firstWeapon, 3, new Grounded(3), new EnemyBehavior());
         Unit mockVek2 = new Unit("T", Team.Enemy, secondWeapon, 3, new Grounded(3), new EnemyBehavior());
 
@@ -93,7 +110,7 @@ public class TurnFlowTests {
         this.attackPlanner.announceAttack(new PlannedAttack(mockVek2, VEK2_POS, BUILDING_POS2));
 
         // Act
-        this.turnManager.executeResolutionPhase();
+        endPlayerTurn();
         InOrder inOrder = Mockito.inOrder(firstWeapon, secondWeapon);
 
         // Assert
@@ -108,10 +125,10 @@ public class TurnFlowTests {
         this.gameMap.tryPlaceUnit(this.vek1, VEK1_POS);
 
         // Act
-        this.turnManager.executeEnemyPhase();
+        startTurn();
         Position vekOrigin = this.attackPlanner.getPlannedAttacks().get(0).getOrigin();
         this.gameMap.pushUnit(vekOrigin, new South());
-        this.turnManager.executeResolutionPhase();
+        endPlayerTurn();
 
         Position expectedPos = new Position(vekOrigin.getX(), vekOrigin.getY() + 1);
 
@@ -126,12 +143,12 @@ public class TurnFlowTests {
         this.gameMap.tryPlaceUnit(this.vek1, VEK1_POS);
 
         // Act
-        this.turnManager.executeEnemyPhase();
+        startTurn();
         Position vekOrigin = this.attackPlanner.getPlannedAttacks().get(0).getOrigin();
 
         this.gameMap.tryPlaceUnit(this.vek2, new Position(3, vekOrigin.getY() + 1));
         this.gameMap.pushUnit(vekOrigin, new South());
-        this.turnManager.executeResolutionPhase();
+        endPlayerTurn();
 
         // Assert
         assertEquals(2, this.vek2.getHealth(), "The second Vek should have taken damage from the shifted attack.");
@@ -141,12 +158,12 @@ public class TurnFlowTests {
     @Test
     public void unitOnEmergenceCellBlocksEmergenceAndTakesDamage() throws PositionOutOfBoundsException {
         // Arrange
+        startTurn();
         this.gameMap.tryPlaceUnit(this.vek1, VEK1_POS);
-
         this.emergencePlanner.announceEmergence(VEK1_POS, this.vek2);
 
         // Act
-        this.turnManager.executeEmergencePhase();
+        endPlayerTurn();
 
         // Assert
         assertTrue(this.gameMap.hasUnitAt(VEK1_POS), "The first Vek should still be on the emergence cell.");
@@ -166,7 +183,7 @@ public class TurnFlowTests {
         assertEquals(TurnPhase.ENEMY, this.turnManager.getCurrentPhase(), "At the start of the turn, it should be the enemy's phase.");
 
         // Act 1: Turn start
-        this.turnManager.startTurn();
+        startTurn();
 
         // Assert 1
 
@@ -176,7 +193,7 @@ public class TurnFlowTests {
         Mockito.verifyNoInteractions(this.mockNetwork);
 
         // Act 2: Player ends turn
-        this.turnManager.endPlayerTurn();
+        endPlayerTurn();
 
         // Assert 2
         assertTrue(this.attackPlanner.getPlannedAttacks().isEmpty(), "All planned attacks should have been executed during the resolution phase.");

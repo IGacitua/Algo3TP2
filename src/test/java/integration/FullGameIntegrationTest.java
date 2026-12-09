@@ -31,10 +31,25 @@ public class FullGameIntegrationTest {
     private static final int GRID_SIZE = 8;
     private static final int INITIAL_POWER = 5;
 
-    private Cell[][] createBaseGrid(int width, int height) {
-        Cell[][] cells = new Cell[width][height];
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
+    private void startTurn(BattleManager battleManager) {
+        TurnManager turnManager = battleManager.getTurnManager();
+        while (!turnManager.isWaitingForPlayer()) {
+            turnManager.step();
+        }
+    }
+
+    private void endPlayerTurn(BattleManager battleManager) {
+        battleManager.endPlayerTurn();
+        TurnManager turnManager = battleManager.getTurnManager();
+        while (turnManager.getCurrentPhase() != TurnPhase.ENEMY) {
+            turnManager.step();
+        }
+    }
+
+    private Cell[][] createBaseGrid() {
+        Cell[][] cells = new Cell[GRID_SIZE][GRID_SIZE];
+        for (int x = 0; x < GRID_SIZE; x++) {
+            for (int y = 0; y < GRID_SIZE; y++) {
                 cells[x][y] = new Cell(new Position(x, y));
             }
         }
@@ -42,7 +57,7 @@ public class FullGameIntegrationTest {
     }
 
     private Cell[][] createMatchGrid(Position acidPos, Position buildingPos, Position waterPos, ElectricalNetwork network) {
-        Cell[][] cells = createBaseGrid(GRID_SIZE, GRID_SIZE);
+        Cell[][] cells = createBaseGrid();
         cells[acidPos.getX()][acidPos.getY()] = new Acid(acidPos);
         cells[buildingPos.getX()][buildingPos.getY()] = new Building(buildingPos, network);
         cells[waterPos.getX()][waterPos.getY()] = new Water(waterPos);
@@ -92,7 +107,7 @@ public class FullGameIntegrationTest {
 
         // --- TURNO 1 ---
         // Fase enemiga, contaminación por ácido y deshacer movimiento
-        battleManager.startTurn();
+        startTurn(battleManager);
         assertEquals(TurnPhase.PLAYER, turnManager.getCurrentPhase());
         assertEquals(BattleState.ONGOING, battleManager.getBattleResult());
 
@@ -138,7 +153,7 @@ public class FullGameIntegrationTest {
 
         // Empuje de unidad voladora sobre agua
         Position hornetBeforeWaterPush = new Position(5, 4);
-        if (hornetAfterEnemyPhase != null && map.hasUnitAt(hornetAfterEnemyPhase)) {
+        if (map.hasUnitAt(hornetAfterEnemyPhase)) {
             map.getCellAt(hornetAfterEnemyPhase).popUnit();
         }
         assertTrue(map.tryPlaceUnit(hornetVek, hornetBeforeWaterPush));
@@ -154,7 +169,7 @@ public class FullGameIntegrationTest {
         assertTrue(map.tryPlaceUnit(blockerMech, emergencePos));
         int blockerHpBefore = blockerMech.getHealth();
 
-        battleManager.endPlayerTurn();
+        endPlayerTurn(battleManager);
 
         assertEquals(blockerHpBefore - 1, blockerMech.getHealth());
         assertFalse(emergencePlanner.getPlannedEmergences().isEmpty());
@@ -166,11 +181,11 @@ public class FullGameIntegrationTest {
         map.getCellAt(emergencePos).popUnit();
         map.tryPlaceUnit(blockerMech, new Position(5, 5));
 
-        battleManager.startTurn();
+        startTurn(battleManager);
         assertEquals(TurnPhase.PLAYER, turnManager.getCurrentPhase());
         assertFalse(attackPlanner.getPlannedAttacks().isEmpty());
 
-        battleManager.endPlayerTurn();
+        endPlayerTurn(battleManager);
         assertTrue(attackPlanner.getPlannedAttacks().isEmpty());
         assertTrue(map.hasUnitAt(emergencePos));
         assertTrue(emergencePlanner.getPlannedEmergences().isEmpty());
@@ -193,21 +208,21 @@ public class FullGameIntegrationTest {
             assertEquals(i, turnManager.getTurnCount());
             assertEquals(TurnPhase.ENEMY, turnManager.getCurrentPhase());
 
-            battleManager.startTurn();
+            startTurn(battleManager);
             assertEquals(TurnPhase.PLAYER, turnManager.getCurrentPhase());
 
-            battleManager.endPlayerTurn();
+            endPlayerTurn(battleManager);
         }
 
         assertEquals(6, turnManager.getTurnCount());
         assertEquals(BattleState.VICTORY, battleManager.getBattleResult());
     }
 
-    @Test 
+    @Test
     public void fullMatchEndsInDefeatWhenElectricalNetworkReachesZero() throws PositionOutOfBoundsException {
         ElectricalNetwork network = new ElectricalNetwork(1);
         Position buildingPos = new Position(3, 2);
-        Cell[][] cells = createBaseGrid(GRID_SIZE, GRID_SIZE);
+        Cell[][] cells = createBaseGrid();
         cells[buildingPos.getX()][buildingPos.getY()] = new Building(buildingPos, network);
 
         GameMap map = new GameMap(cells);
@@ -221,18 +236,18 @@ public class FullGameIntegrationTest {
         assertEquals(BattleState.ONGOING, battleManager.getBattleResult());
 
         // Fase enemiga y ataque al edificio que reduce la red eléctrica a cero
-        battleManager.startTurn();
+        startTurn(battleManager);
         assertEquals(1, battleManager.getAttackPlanner().getPlannedAttacks().size());
 
-        battleManager.endPlayerTurn();
+        endPlayerTurn(battleManager);
         assertEquals(0, network.getPower());
         assertEquals(BattleState.DEFEAT, battleManager.getBattleResult());
     }
 
-    @Test 
+    @Test
     public void fullMatchEndsInDefeatWhenAllPlayerUnitsAreDestroyed() throws PositionOutOfBoundsException {
         ElectricalNetwork network = new ElectricalNetwork(INITIAL_POWER);
-        GameMap map = new GameMap(createBaseGrid(GRID_SIZE, GRID_SIZE));
+        GameMap map = new GameMap(createBaseGrid());
 
         Unit combatMech = UnitFactory.createCombatMek();
         Unit cannonMech = UnitFactory.createCannonMek();
@@ -243,7 +258,7 @@ public class FullGameIntegrationTest {
         assertTrue(map.tryPlaceUnit(artilleryMech, new Position(2, 0)));
 
         BattleManager battleManager = new BattleManager(map, network);
-        battleManager.startTurn();
+        startTurn(battleManager);
 
         // Destrucción de todas las unidades del jugador
         combatMech.kill();

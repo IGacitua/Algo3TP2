@@ -1,17 +1,18 @@
 package ui.components.atoms.unit;
 
 import game.units.Unit;
+import game.units.UnitData;
 import game.utils.observer.Observer;
 import javafx.scene.control.Label;
 
-public class UnitMovement extends Label implements Observer<Double> {
+public class UnitMovement extends Label implements Observer<UnitData> {
 
     public UnitMovement(Unit unit) {
-        unit.observeMovement(this);
+        unit.addObserver(this);
     }
 
     @Override
-    public void notify(Double data) {
-        this.setText(data.toString() + "m");
+    public void notify(UnitData data) {
+        this.setText(data.getMovement() + "m");
     }
 }

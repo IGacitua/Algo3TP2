@@ -11,12 +11,11 @@ import game.units.behavior.Behavior;
 import game.units.movement.Movement;
 import game.units.weapons.Weapon;
 import game.utils.observer.Observable;
-import game.utils.observer.Observer;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class Unit extends Observable<Unit> {
+public class Unit extends Observable<UnitData> {
     private final String label;
     private final Health health;
     private final Movement movement;
@@ -86,7 +85,7 @@ public class Unit extends Observable<Unit> {
                 : amount * 2;
 
         health.receiveDamage(effectiveDamage);
-        notifyObservers(this);
+        notifyObservers(getData());
     }
 
     public boolean isDamaged() {
@@ -99,6 +98,7 @@ public class Unit extends Observable<Unit> {
 
     public void kill() {
         health.kill();
+        notifyObservers(getData());
     }
 
     // Status
@@ -108,7 +108,7 @@ public class Unit extends Observable<Unit> {
             contaminated = true;
         }
 
-        notifyObservers(this);
+        notifyObservers(getData());
     }
 
     public boolean isContaminated() {
@@ -117,13 +117,14 @@ public class Unit extends Observable<Unit> {
 
     public void removeContamination() {
         contaminated = false;
-        notifyObservers(this);
+        notifyObservers(getData());
     }
 
     // Movement
 
     private void resetMovementDistance() {
         this.movement.resetRemainingMovement();
+        notifyObservers(getData());
     }
 
     public boolean canMoveToWater(boolean forced) {
@@ -132,6 +133,7 @@ public class Unit extends Observable<Unit> {
 
     public void reduceMovement(double value) {
         this.movement.reduceMovement(value);
+        notifyObservers(getData());
     }
 
     public boolean canMove(boolean forced, double movementCost) {
@@ -159,13 +161,13 @@ public class Unit extends Observable<Unit> {
 
     // Observers
 
-    public void observeHealth(Observer<Integer> observer) {
-        this.health.addObserver(observer);
-        this.health.notifyObservers(getHealth());
-    }
-
-    public void observeMovement(Observer<Double> observer) {
-        this.movement.addObserver(observer);
-        this.movement.notifyObservers(getRemainingMovement());
+    public UnitData getData() {
+        return new UnitData(
+                this,
+                getHealth(),
+                getMaximumHealth(),
+                getRemainingMovement(),
+                isAlive(),
+                isContaminated());
     }
 }

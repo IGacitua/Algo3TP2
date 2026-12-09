@@ -1,10 +1,11 @@
 package ui.components.atoms.unit;
 
 import game.units.Unit;
+import game.units.UnitData;
 import game.utils.observer.Observer;
 import javafx.scene.control.Label;
 
-public class UnitContamination extends Label implements Observer<Unit> {
+public class UnitContamination extends Label implements Observer<UnitData> {
 
     private static final String STYLE =
             "-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: darkgreen;"
@@ -15,14 +16,15 @@ public class UnitContamination extends Label implements Observer<Unit> {
         setStyle(STYLE);
         setPadding(new javafx.geometry.Insets(2, 6, 2, 6));
 
-        notify(unit);          // sync with the current state right away
-        unit.addObserver(this);
+        if (unit != null) {
+            unit.addObserver(this);
+            notify(unit.getData());
+        }
     }
 
     @Override
-    public void notify(Unit unit) {
-        boolean contaminated = unit != null && unit.isContaminated();
-        setVisible(contaminated);
-        setManaged(contaminated); // when hidden, it takes no space either
+    public void notify(UnitData data) {
+        setVisible(data.isContaminated());
+        setManaged(data.isContaminated());
     }
 }

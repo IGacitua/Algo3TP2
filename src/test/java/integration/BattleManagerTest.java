@@ -2,6 +2,8 @@ package integration;
 
 import game.battle.BattleManager;
 import game.battle.BattleState;
+import game.battle.TurnManager;
+import game.battle.TurnPhase;
 import game.electricalNetwork.ElectricalNetwork;
 import game.map.GameMap;
 import game.map.cell.Cell;
@@ -15,13 +17,27 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class BattleManagerTest {
 
-    private GameMap gameMap;
     private ElectricalNetwork electricalNetwork;
     private BattleManager battleManager;
 
     private Unit combatMech;
     private Unit cannonMech;
     private Unit artilleryMech;
+
+    private void startTurn(BattleManager battleManager) {
+        TurnManager turnManager = battleManager.getTurnManager();
+        while (!turnManager.isWaitingForPlayer()) {
+            turnManager.step();
+        }
+    }
+
+    private void endPlayerTurn(BattleManager battleManager) {
+        battleManager.endPlayerTurn();
+        TurnManager turnManager = battleManager.getTurnManager();
+        while (turnManager.getCurrentPhase() != TurnPhase.ENEMY) {
+            turnManager.step();
+        }
+    }
 
     @BeforeEach
     public void setUp() {
@@ -32,18 +48,18 @@ public class BattleManagerTest {
             }
         }
 
-        this.gameMap = new GameMap(cells);
+        GameMap gameMap = new GameMap(cells);
         this.electricalNetwork = new ElectricalNetwork(5);
 
         this.combatMech = UnitFactory.createCombatMek();
         this.cannonMech = UnitFactory.createCannonMek();
         this.artilleryMech = UnitFactory.createArtilleryMek();
 
-        this.gameMap.tryPlaceUnit(this.combatMech, new Position(1, 1));
-        this.gameMap.tryPlaceUnit(this.cannonMech, new Position(1, 3));
-        this.gameMap.tryPlaceUnit(this.artilleryMech, new Position(1, 5));
+        gameMap.tryPlaceUnit(this.combatMech, new Position(1, 1));
+        gameMap.tryPlaceUnit(this.cannonMech, new Position(1, 3));
+        gameMap.tryPlaceUnit(this.artilleryMech, new Position(1, 5));
 
-        this.battleManager = new BattleManager(this.gameMap, this.electricalNetwork);
+        this.battleManager = new BattleManager(gameMap, this.electricalNetwork);
     }
 
     @Test
@@ -51,8 +67,8 @@ public class BattleManagerTest {
         // Act
         for (int i = 1; i <= 5; i++) {
             assertEquals(BattleState.ONGOING, this.battleManager.getBattleResult(), "Expected battle to be ongoing at turn " + i);
-            this.battleManager.startTurn();
-            this.battleManager.endPlayerTurn();
+            startTurn(this.battleManager);
+            endPlayerTurn(this.battleManager);
         }
 
         // Assert

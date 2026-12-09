@@ -1,8 +1,6 @@
 package game.units;
 
-import game.utils.observer.Observable;
-
-public class Health extends Observable<Integer> {
+public class Health {
     private final int maximum;
     private int current;
 
@@ -28,7 +26,6 @@ public class Health extends Observable<Integer> {
             throw new IllegalArgumentException("Health value must be between 0 and maximum health");
         }
         current = amount;
-        notifyObservers(current);
     }
 
     public boolean isDamaged() {

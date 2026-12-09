@@ -6,13 +6,14 @@ import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
 import game.position.direction.*;
 import game.units.Unit;
+import game.units.UnitData;
 import game.utils.observer.Observer;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-public class GameMap implements Observer<Unit> {
+public class GameMap implements Observer<UnitData> {
 
     private static final int COLISSION_DAMAGE = 1;
     private static final OrthogonalDirection[] DIRECTIONS = {new North(), new South(), new East(), new West()};
@@ -174,12 +175,12 @@ public class GameMap implements Observer<Unit> {
     }
 
     @Override
-    public void notify(Unit data) {
+    public void notify(UnitData data) {
         if (data.isAlive()) {
             return;
         }
 
-        List<OccupiedCell> cellWithUnit = getOccupiedCells(unit -> unit == data);
+        List<OccupiedCell> cellWithUnit = getOccupiedCells(data::isSameUnit);
 
         if (cellWithUnit.isEmpty()) {
             return;

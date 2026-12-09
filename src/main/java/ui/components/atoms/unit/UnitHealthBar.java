@@ -1,6 +1,7 @@
 package ui.components.atoms.unit;
 
 import game.units.Unit;
+import game.units.UnitData;
 import game.utils.observer.Observer;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
@@ -15,7 +16,7 @@ import javafx.scene.shape.Rectangle;
 
 import java.util.function.DoubleFunction;
 
-public class UnitHealthBar extends Pane implements Observer<Integer> {
+public class UnitHealthBar extends Pane implements Observer<UnitData> {
 
     private final Rectangle fill = new Rectangle();
 
@@ -52,25 +53,22 @@ public class UnitHealthBar extends Pane implements Observer<Integer> {
 
         fill.widthProperty().bind(widthProperty().multiply(ratio));
 
-        ratio.addListener((obs, o, n) -> updateColor());
-        colorFunction.addListener((obs, o, n) -> updateColor());
+        ratio.addListener((obs, o, n) -> updateFill());
+        colorFunction.addListener((obs, o, n) -> updateFill());
 
         this.current.set(unit.getHealth());
         this.max.set(unit.getMaximumHealth());
-        unit.observeHealth(this);
-        updateColor();
+        unit.addObserver(this);
+        updateFill();
     }
 
 
     @Override
-    public void notify(Integer health) {
-        if (health == null)
-            return;
-
-        current.set(health);
+    public void notify(UnitData data) {
+        current.set(data.getHealth());
     }
 
-    private void updateColor() {
+    private void updateFill() {
         fill.setFill(colorFunction.get().apply(ratio.get()));
     }
 }
