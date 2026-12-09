@@ -12,6 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import ui.components.board.BoardDisplay;
 import game.units.actions.UnitAction;
+import game.battle.BattleState;
+import ui.components.BattleResultDialog;
+
 public class PlayerActionController implements Observer<Integer> {
 
     private final BattleManager battleManager;
@@ -68,7 +71,9 @@ public class PlayerActionController implements Observer<Integer> {
 
     private boolean isPlayerTurn() {
         return battleManager.getTurnManager().getCurrentPhase()
-                == TurnPhase.PLAYER;
+                == TurnPhase.PLAYER
+                && battleManager.getBattleResult()
+                == BattleState.ONGOING;
     }
 
     private void clearSelection() {
@@ -160,6 +165,7 @@ public class PlayerActionController implements Observer<Integer> {
 
         showMovementPositions();
         infoPane.refreshUndoButton();
+        checkBattleResult();
     }
 
     private void showAttackPositions() {
@@ -205,6 +211,7 @@ public class PlayerActionController implements Observer<Integer> {
 
         clearSelection();
         refreshThreatenedPositions();
+        checkBattleResult();
     }
 
     private void refreshThreatenedPositions() {
@@ -222,5 +229,17 @@ public class PlayerActionController implements Observer<Integer> {
         }
 
         boardDisplay.showThreatenedPositions(threatenedPositions);
+    }
+
+    private void checkBattleResult() {
+        BattleState result = battleManager.getBattleResult();
+
+        if (result != BattleState.ONGOING) {
+            clearSelection();
+            refreshThreatenedPositions();
+            infoPane.refreshUndoButton();
+
+            BattleResultDialog.show(result);
+        }
     }
 }
