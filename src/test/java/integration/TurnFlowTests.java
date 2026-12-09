@@ -71,7 +71,8 @@ public class TurnFlowTests {
 
         this.gameMap = new GameMap(cells);
         this.attackPlanner = new AttackPlanner();
-        this.emergencePlanner = new EmergencePlanner();
+        this.emergencePlanner = Mockito.spy(new EmergencePlanner());
+        Mockito.doNothing().when(this.emergencePlanner).planNextEmergence(Mockito.any());
         this.turnManager = new TurnManager(this.gameMap, this.attackPlanner, this.emergencePlanner);
 
         this.vek1 = UnitFactory.createFireflyVek();
