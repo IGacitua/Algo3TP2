@@ -13,6 +13,7 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import game.battle.BattleState;
 
 public class LeftButtonsSection extends VBox implements Observer<Integer>{
 
@@ -24,6 +25,7 @@ public class LeftButtonsSection extends VBox implements Observer<Integer>{
     private static final String BUTTON_STYLE =  "-fx-font-size: 12px;";
 
     private final Button undoButton = new Button("Undo Movement");
+    private final Button endTurnButton = new Button("End Turn");
     private final BattleManager battleManager;
     private final TurnManager turnManager;
     private PlayerBehavior selectedMech;
@@ -38,15 +40,22 @@ public class LeftButtonsSection extends VBox implements Observer<Integer>{
 
         Button quitButton = new Button("Quit Game");
         quitButton.setOnAction(e -> Platform.exit());
-        undoButton.setOnAction(e -> undoSelectedMechMovement());    
+        undoButton.setOnAction(e -> undoSelectedMechMovement());
+        endTurnButton.setOnAction(e -> endPlayerTurn());
 
-        HBox row = new HBox(BUTTON_SPACING, quitButton, undoButton);
+        HBox row = new HBox(
+                BUTTON_SPACING,
+                quitButton,
+                undoButton,
+                endTurnButton
+        );
         row.setAlignment(Pos.CENTER);
         row.setMinHeight(0);
         row.prefHeightProperty().bind(heightProperty().multiply(HEIGHT_RATIO));
         row.setMaxHeight(USE_PREF_SIZE);
 
-        for (Button button : new Button[]{quitButton, undoButton}) {
+        for (Button button : new Button[]{
+                quitButton, undoButton, endTurnButton}) {
             button.setStyle(BUTTON_STYLE);
             button.setMinSize(0, 0);
             button.setPrefWidth(0); // equal starting size, so the growth splits evenly
@@ -58,6 +67,7 @@ public class LeftButtonsSection extends VBox implements Observer<Integer>{
 
         this.turnManager.addObserver(this);
         setUndoDisabled(true);
+        refreshEndTurnButton();
     }
 
     public void selectUnit(Unit unit) {
@@ -69,12 +79,14 @@ public class LeftButtonsSection extends VBox implements Observer<Integer>{
         setUndoDisabled(!canUndoSelectedMechMovement());
     }
 
-    @Override 
+    @Override
     public void notify(Integer phaseIndex) {
         if (!isPlayerTurn()) {
             this.selectedMech = null;
         }
+
         refreshUndoButton();
+        refreshEndTurnButton();
     }
 
     public void undoSelectedMechMovement() {
@@ -116,5 +128,28 @@ public class LeftButtonsSection extends VBox implements Observer<Integer>{
             }
         }
         return null;
+    }
+
+    private void endPlayerTurn() {
+        if (!isPlayerTurn()
+                || battleManager.getBattleResult() != BattleState.ONGOING) {
+            return;
+        }
+
+        battleManager.endPlayerTurn();
+
+        if (battleManager.getBattleResult() == BattleState.ONGOING) {
+            battleManager.startTurn();
+        }
+
+        refreshEndTurnButton();
+        refreshUndoButton();
+    }
+
+    private void refreshEndTurnButton() {
+        boolean canEndTurn = isPlayerTurn()
+                && battleManager.getBattleResult() == BattleState.ONGOING;
+
+        endTurnButton.setDisable(!canEndTurn);
     }
 }
