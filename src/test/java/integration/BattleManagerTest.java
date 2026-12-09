@@ -6,8 +6,10 @@ import game.battle.TurnManager;
 import game.battle.TurnPhase;
 import game.electricalNetwork.ElectricalNetwork;
 import game.map.GameMap;
+import game.map.OccupiedCell;
 import game.map.cell.Cell;
 import game.position.Position;
+import game.units.Team;
 import game.units.Unit;
 import game.units.UnitFactory;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +38,16 @@ public class BattleManagerTest {
         TurnManager turnManager = battleManager.getTurnManager();
         while (turnManager.getCurrentPhase() != TurnPhase.ENEMY) {
             turnManager.step();
+        }
+    }
+
+    private void clearEnemies(GameMap map) {
+        for (OccupiedCell cell : map.getOccupiedCells()) {
+            Unit unit = cell.getUnit();
+            if (unit.isInTeam(Team.Enemy)) {
+                unit.kill();
+                map.getCellAt(cell.getPosition()).popUnit();
+            }
         }
     }
 
@@ -69,6 +81,7 @@ public class BattleManagerTest {
             assertEquals(BattleState.ONGOING, this.battleManager.getBattleResult(), "Expected battle to be ongoing at turn " + i);
             startTurn(this.battleManager);
             endPlayerTurn(this.battleManager);
+            clearEnemies(this.battleManager.getBattleMap());
         }
 
         // Assert
