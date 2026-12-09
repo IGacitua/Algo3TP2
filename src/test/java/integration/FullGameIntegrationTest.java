@@ -96,9 +96,7 @@ public class FullGameIntegrationTest {
         Position combatMechStart = new Position(1, 1);
         assertTrue(map.tryPlaceUnit(combatMech, combatMechStart));
 
-        Unit hopperToBuilding = UnitFactory.createHopperVek();
-        Position hopperStart = new Position(2, 1);
-        assertTrue(map.tryPlaceUnit(hopperToBuilding, hopperStart));
+
 
         Unit hornetVek = UnitFactory.createHornetVek();
         assertTrue(map.tryPlaceUnit(hornetVek, new Position(4, 4)));
@@ -136,9 +134,13 @@ public class FullGameIntegrationTest {
         assertFalse(combatMech.isContaminated());
 
         // Ataque con empuje hacia edificio y colisión de empuje entre unidades
+        Unit fireFlyToBuilding = UnitFactory.createFireflyVek();
+        Position fireFlyStart = new Position(2, 1);
+        assertTrue(map.tryPlaceUnit(fireFlyToBuilding, fireFlyStart));
+
         int powerBeforeBuildingHit = network.getPower();
-        UnitAction punchHopperIntoBuilding = combatMech.getAttackAction(combatMechStart, hopperStart);
-        mechBehavior.executeAction(punchHopperIntoBuilding, map);
+        UnitAction punchfireFlyIntoBuilding = combatMech.getAttackAction(combatMechStart, fireFlyStart);
+        mechBehavior.executeAction(punchfireFlyIntoBuilding, map);
 
         assertEquals(powerBeforeBuildingHit - 1, network.getPower());
         assertEquals(BattleState.ONGOING, battleManager.getBattleResult());
