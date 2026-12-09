@@ -50,6 +50,7 @@ public class TurnManager extends Observable<Integer> {
         switch (currentPhase) {
             case ENEMY: {
                 if (stepTeamPhase(VEK_PHASE_INDEX, Team.Enemy)) {
+                    emergencePlanner.planNextEmergence(map);
                     moveTo(TurnPhase.PLAYER);
                 }
                 break;
