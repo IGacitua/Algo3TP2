@@ -107,6 +107,8 @@ public class Unit extends Observable<Unit> {
         if (movement.canBeContaminated()) {
             contaminated = true;
         }
+
+        notifyObservers(this);
     }
 
     public boolean isContaminated() {
@@ -115,6 +117,7 @@ public class Unit extends Observable<Unit> {
 
     public void removeContamination() {
         contaminated = false;
+        notifyObservers(this);
     }
 
     // Movement

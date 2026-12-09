@@ -4,10 +4,7 @@ import game.units.Unit;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.*;
-import ui.components.atoms.unit.UnitHealth;
-import ui.components.atoms.unit.UnitHealthBar;
-import ui.components.atoms.unit.UnitLabel;
-import ui.components.atoms.unit.UnitMovement;
+import ui.components.atoms.unit.*;
 
 public class UnitInformation extends HBox {
 
@@ -53,11 +50,14 @@ public class UnitInformation extends HBox {
         StackPane barBox = new StackPane(bar); // holds the border so it isn't painted over by the bar's rectangles
         barBox.setStyle(COMPONENT_STYLE);
 
+        // Right, above the stats: contamination status (only shown while contaminated)
+        UnitContamination contamination = new UnitContamination(unit);
+
         // Flexible gap that absorbs the leftover height and pushes everything below it down
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
-        VBox right = new VBox(SPACING, spacer, statsRow, barBox);
+        VBox right = new VBox(SPACING, spacer, contamination, statsRow, barBox);
         right.setMaxHeight(Double.MAX_VALUE); // fill the full height of the parent
         HBox.setHgrow(right, Priority.ALWAYS);
 
