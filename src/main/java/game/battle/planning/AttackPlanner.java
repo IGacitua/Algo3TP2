@@ -46,4 +46,24 @@ public class AttackPlanner {
         return null;
     }
 
+    public List<Position> getThreatenedPositions(GameMap map) {
+        List<Position> positions = new ArrayList<>();
+
+        for (PlannedAttack attack : plannedAttacks) {
+            if (attack.getAttacker().isAlive()) {
+                Position currentPosition = findUnitPosition(
+                        attack.getAttacker(),
+                        map.getOccupiedCells()
+                );
+
+                if (currentPosition != null) {
+                    Position target = attack.getTargetFrom(currentPosition);
+                    positions.add(target);
+                }
+            }
+        }
+
+        return positions;
+    }
+
 }

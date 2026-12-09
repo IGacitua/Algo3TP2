@@ -73,4 +73,15 @@ public class BoardDisplay extends Pane {
             }
         }
     }
+
+    public void showThreatenedPositions(List<Position> positions) {
+        for (BoardCell[] row : cells) {
+            for (BoardCell cell : row) {
+                boolean threatened = positions.stream()
+                        .anyMatch(cell::hasPosition);
+
+                cell.setThreatened(threatened);
+            }
+        }
+    }
 }

@@ -11,6 +11,8 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.input.MouseButton;
 import ui.controls.PlayerActionController;
 import game.position.Position;
+import javafx.scene.control.Label;
+import javafx.geometry.Insets;
 
 public class BoardCell extends StackPane implements Observer<Unit> {
 
@@ -21,6 +23,7 @@ public class BoardCell extends StackPane implements Observer<Unit> {
 
     private final Cell cell;
     private final Rectangle background = new Rectangle();
+    private final Label threatIndicator = new Label("!");
     private final VBox content = new VBox(4);
 
     private double size;
@@ -35,7 +38,9 @@ public class BoardCell extends StackPane implements Observer<Unit> {
         content.setAlignment(Pos.CENTER);
         content.setPickOnBounds(false);
 
-        getChildren().addAll(background, content);
+        configureThreatIndicator();
+
+        getChildren().addAll(background, content, threatIndicator);
 
         applySize(size);
         updateColor();
@@ -105,5 +110,26 @@ public class BoardCell extends StackPane implements Observer<Unit> {
 
     public boolean hasPosition(Position position) {
         return cell.hasPosition(position);
+    }
+
+    private void configureThreatIndicator() {
+        threatIndicator.setStyle(
+                "-fx-background-color: orange;"
+                        + "-fx-text-fill: black;"
+                        + "-fx-font-weight: bold;"
+                        + "-fx-font-size: 16px;"
+                        + "-fx-background-radius: 4;"
+                        + "-fx-padding: 2 6 2 6;"
+        );
+
+        threatIndicator.setVisible(false);
+        threatIndicator.setMouseTransparent(true);
+
+        StackPane.setAlignment(threatIndicator, Pos.TOP_RIGHT);
+        StackPane.setMargin(threatIndicator, new Insets(4));
+    }
+
+    public void setThreatened(boolean threatened) {
+        threatIndicator.setVisible(threatened);
     }
 }

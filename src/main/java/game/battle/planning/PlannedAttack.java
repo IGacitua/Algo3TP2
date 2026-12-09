@@ -26,11 +26,21 @@ public class PlannedAttack {
         return this.origin;
     }
 
-    public void executeFrom(Position currentPosition, GameMap map) throws PositionOutOfBoundsException {
+    public void executeFrom(Position currentPosition, GameMap map)
+            throws PositionOutOfBoundsException {
+
         if (!attacker.isAlive() || currentPosition == null) {
             return;
         }
-        Position currentTarget = currentPosition.getMoved(dx, dy);
-        attacker.getAttackAction(currentPosition, currentTarget).tryExecute(map);
+
+        Position currentTarget = getTargetFrom(currentPosition);
+
+        attacker.getAttackAction(currentPosition, currentTarget)
+                .tryExecute(map);
     }
+
+    public Position getTargetFrom(Position currentPosition) {
+        return currentPosition.getMoved(dx, dy);
+    }
+
 }

@@ -89,6 +89,7 @@ public class PlayerActionController implements Observer<Integer> {
     @Override
     public void notify(Integer phaseIndex) {
         clearSelection();
+        refreshThreatenedPositions();
     }
 
     public void connectBoard(BoardDisplay boardDisplay) {
@@ -203,5 +204,23 @@ public class PlayerActionController implements Observer<Integer> {
         );
 
         clearSelection();
+        refreshThreatenedPositions();
+    }
+
+    private void refreshThreatenedPositions() {
+        if (boardDisplay == null) {
+            return;
+        }
+
+        List<Position> threatenedPositions = new ArrayList<>();
+
+        if (isPlayerTurn()) {
+            threatenedPositions = battleManager.getAttackPlanner()
+                    .getThreatenedPositions(
+                            battleManager.getBattleMap()
+                    );
+        }
+
+        boardDisplay.showThreatenedPositions(threatenedPositions);
     }
 }
