@@ -2,6 +2,7 @@ package game.units;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import game.map.exceptions.InvalidMapFileException;
 import game.units.behavior.enemy.EnemyBehavior;
@@ -30,6 +31,8 @@ public class UnitFactory {
 
     private final TurnUndoTracker undoTracker = new TurnUndoTracker();
     private final List<PlayerBehavior> playerBehaviors = new ArrayList<>();
+
+    private static final Random random = new Random();
 
     public UnitFactory() {
         MEK_COMBAT = "M_COM";
@@ -83,6 +86,17 @@ public class UnitFactory {
         Weapon weapon = new Sting();
         return new Unit("Hor", Team.Enemy, weapon, 2,
                 new Flying(4), new EnemyBehavior());
+    }
+
+    public static Unit createRandomVek() {
+        int roll = random.nextInt(3);
+        if (roll == 0) {
+            return createHopperVek();
+        }
+        if (roll == 1) {
+            return createFireflyVek();
+        }
+        return createHornetVek();
     }
 
     public Unit createUnit(String unitID) {
