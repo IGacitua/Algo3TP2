@@ -30,7 +30,10 @@ public class LeftButtonsSection extends VBox implements Observer<Integer> {
     private final Button endTurnButton = new Button("End Turn");
     private final BattleManager battleManager;
     private final TurnManager turnManager;
+    
     private PlayerBehavior selectedMech;
+
+    private boolean resultShown = false;
 
     public LeftButtonsSection(BattleManager battleManager) {
         this.battleManager = battleManager;
@@ -90,6 +93,12 @@ public class LeftButtonsSection extends VBox implements Observer<Integer> {
 
         refreshUndoButton();
         refreshEndTurnButton();
+
+        BattleState battleResult = battleManager.getBattleResult();
+        if (!resultShown && battleResult != BattleState.ONGOING) {
+            resultShown = true;
+            Platform.runLater(() -> BattleResultDialog.show(battleResult));
+        }
     }
 
     public void undoSelectedMechMovement() {
@@ -143,8 +152,6 @@ public class LeftButtonsSection extends VBox implements Observer<Integer> {
 
         refreshEndTurnButton();
         refreshUndoButton();
-
-        BattleResultDialog.show(battleManager.getBattleResult());
     }
 
     private void refreshEndTurnButton() {
