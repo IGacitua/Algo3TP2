@@ -9,6 +9,7 @@ import javafx.geometry.Pos;
 import javafx.scene.layout.*;
 import ui.components.atoms.PhaseLabel;
 import ui.components.atoms.PhaseMarker;
+import javafx.scene.control.Label;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,17 +23,32 @@ public class TurnInfo extends VBox implements Observer<Integer> {
 
     private final List<PhaseLabel> labels = new ArrayList<>();
     private final List<PhaseMarker> markers = new ArrayList<>();
+    private final Label turnLabel = new Label();
+    private final TurnManager turnManager;
+    private final int maxTurns;
 
     public TurnInfo(BattleManager battleManager) {
         setSpacing(ROW_GAP);
 
-        TurnManager turnManager = battleManager.getTurnManager();
+        this.turnManager = battleManager.getTurnManager();
+        this.maxTurns = battleManager.getMaxTurns();
+
+        turnLabel.setStyle(
+                "-fx-font-size: 16px;"
+                        + "-fx-font-weight: bold;"
+        );
+
+        turnLabel.setMaxWidth(Double.MAX_VALUE);
+        turnLabel.setAlignment(Pos.CENTER);
+
+        getChildren().add(turnLabel);
+
         for (String name : turnManager.getPhaseNames()) {
             addPhaseRow(name);
         }
 
         turnManager.addObserver(this);
-        notify(turnManager.getCurrentPhase().ordinal()); // In real gameplay, this would not be needed as it'd automatically shift phases.
+        notify(turnManager.getCurrentPhase().ordinal());
     }
 
     private void addPhaseRow(String name) {
@@ -76,6 +92,8 @@ public class TurnInfo extends VBox implements Observer<Integer> {
 
     @Override
     public void notify(Integer data) {
+        refreshTurnLabel();
+
         for (int i = 0; i < labels.size(); i++) {
             boolean isCurrent = (data != null) && (i == data);
             markers.get(i).setMarked(isCurrent);
@@ -86,5 +104,12 @@ public class TurnInfo extends VBox implements Observer<Integer> {
                 labels.get(i).turnOff();
             }
         }
+    }
+
+    private void refreshTurnLabel() {
+        turnLabel.setText(
+                "Turn " + turnManager.getTurnCount()
+                        + " / " + maxTurns
+        );
     }
 }
