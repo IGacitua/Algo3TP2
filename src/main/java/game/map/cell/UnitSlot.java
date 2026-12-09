@@ -41,7 +41,7 @@ public class UnitSlot extends Observable<Unit> {
         if (containedUnits.isEmpty()) {
             return null;
         }
-        
+
         Unit unit = containedUnits.get(containedUnits.size() - 1);
         containedUnits.remove(containedUnits.size() - 1);
 
@@ -57,7 +57,7 @@ public class UnitSlot extends Observable<Unit> {
     }
 
     public void damage(int damage) {
-        for (Unit unit : containedUnits) {
+        for (Unit unit : new ArrayList<>(containedUnits)) {
             unit.dealDamage(damage);
         }
     }
