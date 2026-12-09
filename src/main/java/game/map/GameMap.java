@@ -5,7 +5,6 @@ import game.map.exceptions.NoPathException;
 import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
 import game.position.direction.*;
-import game.units.Team;
 import game.units.Unit;
 
 import java.util.ArrayList;
@@ -151,10 +150,6 @@ public class GameMap {
 
     public Position findClosestVekTarget(Position origin) {
         return grid.getNearestCell(origin, cell -> cell.isVekTarget() && cell.canDamage());
-    }
-
-    public Position findClosestPlayerUnit(Position origin) {
-        return grid.getNearestCell(origin, cell -> cell.hasUnit((u) -> u.isInTeam(Team.Player)) && cell.canDamage());
     }
 
     public Position findFirstObstacle(Position origin, OrthogonalDirection direction) {

@@ -1,27 +1,28 @@
 package ui.components.board;
 
 import game.map.cell.Cell;
+import game.map.cell.CellData;
+import game.position.Position;
 import game.units.Unit;
 import game.utils.observer.Observer;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
-import javafx.scene.input.MouseButton;
 import ui.controls.PlayerActionController;
-import game.position.Position;
-import javafx.scene.control.Label;
-import javafx.geometry.Insets;
 
-public class BoardCell extends StackPane implements Observer<Unit> {
+public class BoardCell extends StackPane implements Observer<CellData> {
 
     private static final double BORDER_WIDTH = 1;
     private static final double HIGHLIGHT_BORDER_WIDTH = 3;
     private static final Color MOVEMENT_COLOR = Color.LIMEGREEN;
     private static final Color ATTACK_COLOR = Color.RED;
 
-    private final Cell cell;
+    private final Position position;
     private final Rectangle background = new Rectangle();
     private final Label threatIndicator = new Label("!");
     private final VBox content = new VBox(4);
@@ -30,7 +31,7 @@ public class BoardCell extends StackPane implements Observer<Unit> {
     private Unit currentUnit;
 
     public BoardCell(Cell cell, double size) {
-        this.cell = cell;
+        this.position = cell.getPosition();
 
         background.setStroke(Color.BLACK);
         background.setStrokeWidth(BORDER_WIDTH);
@@ -43,11 +44,11 @@ public class BoardCell extends StackPane implements Observer<Unit> {
         getChildren().addAll(background, content, threatIndicator);
 
         applySize(size);
-        updateColor();
+        updateColor(cell.getColorHex());
         showUnit(cell.peekUnit());
-        cell.observeUnit(this);
+        cell.addObserver(this);
     }
-    
+
     public void setCellSize(double newSize) {
         if (newSize == size)
             return;
@@ -56,9 +57,9 @@ public class BoardCell extends StackPane implements Observer<Unit> {
     }
 
     @Override
-    public void notify(Unit unit) {
-        updateColor();
-        showUnit(unit);
+    public void notify(CellData data) {
+        updateColor(data.getColorHex());
+        showUnit(data.getUnit());
     }
 
     private void applySize(double newSize) {
@@ -79,8 +80,8 @@ public class BoardCell extends StackPane implements Observer<Unit> {
         content.getChildren().add(new CellUnitData(unit, size));
     }
 
-    private void updateColor() {
-        background.setFill(Color.web(cell.getColorHex()));
+    private void updateColor(String colorHex) {
+        background.setFill(Color.web(colorHex));
     }
 
     public void connectController(PlayerActionController controller,
@@ -109,7 +110,7 @@ public class BoardCell extends StackPane implements Observer<Unit> {
     }
 
     public boolean hasPosition(Position position) {
-        return cell.hasPosition(position);
+        return this.position.equals(position);
     }
 
     private void configureThreatIndicator() {

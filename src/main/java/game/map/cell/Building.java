@@ -30,7 +30,7 @@ public class Building extends Cell {
 
     @Override
     public boolean canDamage() {
-        return unitSlot.hasUnit() || !isDestroyed;
+        return super.canDamage() || !isDestroyed;
     }
 
     @Override
@@ -46,6 +46,7 @@ public class Building extends Cell {
 
         isDestroyed = true;
         network.modifyPower(DAMAGE_POWER_MODIFICATION);
+        notifyObservers(buildData(peekUnit()));
     }
 
     public boolean isDestroyed() {
@@ -73,7 +74,9 @@ public class Building extends Cell {
 
     @Override
     public String getColorHex() {
-        // TODO: Some distinction for destroyed buildings.
+        if (isDestroyed) {
+            return super.getColorHex(); // Default ground
+        }
         return "#403E3C"; // Dark gray
     }
 }

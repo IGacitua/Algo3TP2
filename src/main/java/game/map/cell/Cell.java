@@ -2,17 +2,24 @@ package game.map.cell;
 
 import game.position.Position;
 import game.units.Unit;
+import game.utils.observer.Observable;
 import game.utils.observer.Observer;
 
 import java.util.function.Predicate;
 
-public class Cell {
+public class Cell extends Observable<CellData> implements Observer<Unit> {
     protected final Position position;
     protected final UnitSlot unitSlot;
 
     public Cell(Position position) {
         this.position = position;
         unitSlot = createUnitSlot();
+        unitSlot.addObserver(this);
+    }
+
+    @Override
+    public void notify(Unit data) {
+        notifyObservers(buildData(data));
     }
 
     protected UnitSlot createUnitSlot() {
@@ -133,11 +140,16 @@ public class Cell {
         return hasUnit();
     }
 
-    public void observeUnit(Observer<Unit> observer) {
-        unitSlot.addObserver(observer);
+    protected CellData buildData(Unit data) {
+        String hex = getColorHex();
+        return new CellData(hex, data);
     }
 
     public String getColorHex() {
         return "#C7CFC4";
+    }
+
+    public Position getPosition() {
+        return position;
     }
 }
