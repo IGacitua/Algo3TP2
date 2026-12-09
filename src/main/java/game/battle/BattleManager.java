@@ -127,4 +127,8 @@ public class BattleManager {
     public List<PlayerBehavior> getPlayerBehaviors() {
         return this.playerBehaviors;
     }
+
+    public int getMaxTurns() {
+        return MAX_TURNS;
+    }
 }
