@@ -57,7 +57,7 @@ public class ArtilleryMapTest {
         Assertions.assertTrue(map.hasUnitAt(targetPosition), "Expected target unit to stay in place.");
         Assertions.assertTrue(map.hasUnitAt(eastExpectedPosition), "Expected east unit to be pushed to (4, 2).");
         Assertions.assertFalse(map.hasUnitAt(eastUnitPosition), "Expected east unit to leave (3, 2).");
-        Assertions.assertEquals(4, electricalNetwork.getPower(), "Expected building at (2, 0) on testMap2 to be destroyed by northern push.");
+        Assertions.assertEquals(5, electricalNetwork.getPower(), "Expected building at (2, 0) on testMap2 to remain intact when no unit is pushed into it.");
     }
 
     @Test
