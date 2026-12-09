@@ -95,6 +95,7 @@ public class PlayerActionController implements Observer<Integer> {
     public void notify(Integer phaseIndex) {
         clearSelection();
         refreshThreatenedPositions();
+        refreshEmergencePositions();
     }
 
     public void connectBoard(BoardDisplay boardDisplay) {
@@ -231,12 +232,28 @@ public class PlayerActionController implements Observer<Integer> {
         boardDisplay.showThreatenedPositions(threatenedPositions);
     }
 
+    private void refreshEmergencePositions() {
+        if (boardDisplay == null) {
+            return;
+        }
+
+        List<Position> emergencePositions = new ArrayList<>();
+
+        if (battleManager.getBattleResult() == BattleState.ONGOING) {
+            emergencePositions = battleManager.getEmergencePlanner()
+                    .getEmergencePositions();
+        }
+
+        boardDisplay.showEmergencePositions(emergencePositions);
+    }
+
     private void checkBattleResult() {
         BattleState result = battleManager.getBattleResult();
 
         if (result != BattleState.ONGOING) {
             clearSelection();
             refreshThreatenedPositions();
+            refreshEmergencePositions();
             infoPane.refreshUndoButton();
 
             BattleResultDialog.show(result);

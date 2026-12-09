@@ -84,4 +84,15 @@ public class BoardDisplay extends Pane {
             }
         }
     }
+
+    public void showEmergencePositions(List<Position> positions) {
+        for (BoardCell[] row : cells) {
+            for (BoardCell cell : row) {
+                boolean emergence = positions.stream()
+                        .anyMatch(cell::hasPosition);
+
+                cell.setEmergence(emergence);
+            }
+        }
+    }
 }

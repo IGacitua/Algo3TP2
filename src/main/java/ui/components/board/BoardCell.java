@@ -25,6 +25,7 @@ public class BoardCell extends StackPane implements Observer<CellData> {
     private final Position position;
     private final Rectangle background = new Rectangle();
     private final Label threatIndicator = new Label("!");
+    private final Label emergenceIndicator = new Label("E");
     private final VBox content = new VBox(4);
 
     private double size;
@@ -40,8 +41,9 @@ public class BoardCell extends StackPane implements Observer<CellData> {
         content.setPickOnBounds(false);
 
         configureThreatIndicator();
+        configureEmergenceIndicator();
 
-        getChildren().addAll(background, content, threatIndicator);
+        getChildren().addAll(background, content, threatIndicator, emergenceIndicator);
 
         applySize(size);
         updateColor(cell.getColorHex());
@@ -132,5 +134,26 @@ public class BoardCell extends StackPane implements Observer<CellData> {
 
     public void setThreatened(boolean threatened) {
         threatIndicator.setVisible(threatened);
+    }
+
+    private void configureEmergenceIndicator() {
+        emergenceIndicator.setStyle(
+                "-fx-background-color: #7B2CBF;"
+                        + "-fx-text-fill: white;"
+                        + "-fx-font-weight: bold;"
+                        + "-fx-font-size: 14px;"
+                        + "-fx-background-radius: 4;"
+                        + "-fx-padding: 2 5 2 5;"
+        );
+
+        emergenceIndicator.setVisible(false);
+        emergenceIndicator.setMouseTransparent(true);
+
+        StackPane.setAlignment(emergenceIndicator, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(emergenceIndicator, new Insets(4));
+    }
+    
+    public void setEmergence(boolean emerging) {
+        emergenceIndicator.setVisible(emerging);
     }
 }
