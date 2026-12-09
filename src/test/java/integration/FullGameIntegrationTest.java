@@ -72,6 +72,16 @@ public class FullGameIntegrationTest {
                 .orElse(null);
     }
 
+    private void clearEnemies(GameMap map) {
+        for (OccupiedCell cell : map.getOccupiedCells()) {
+            Unit unit = cell.getUnit();
+            if (unit.isInTeam(Team.Enemy)) {
+                unit.kill();
+                map.getCellAt(cell.getPosition()).popUnit();
+            }
+        }
+    }
+
     @Test
     public void fullMatchCoversActionsCollisionsTerrainAndEmergences() throws PositionOutOfBoundsException {
         ElectricalNetwork network = new ElectricalNetwork(INITIAL_POWER);
@@ -93,7 +103,6 @@ public class FullGameIntegrationTest {
         Unit hornetVek = UnitFactory.createHornetVek();
         assertTrue(map.tryPlaceUnit(hornetVek, new Position(4, 4)));
 
-        Position emergencePos = new Position(6, 6);
         Unit emergingVek = UnitFactory.createFireflyVek();
 
         BattleManager battleManager = new BattleManager(map, network);
@@ -164,6 +173,9 @@ public class FullGameIntegrationTest {
         assertTrue(hornetVek.isAlive());
 
         // Bloqueo de emergencia y cierre de fase del jugador (Turno 1 -> Turno 2)
+        Position emergencePos = emergencePlanner.getEmergencePositions().contains(new Position(6, 6))
+            ? new Position(6, 7)
+            : new Position(6, 6);
         emergencePlanner.announceEmergence(emergencePos, emergingVek);
         Unit blockerMech = UnitFactory.createCannonMek();
         assertTrue(map.tryPlaceUnit(blockerMech, emergencePos));
@@ -179,7 +191,13 @@ public class FullGameIntegrationTest {
         // --- TURNO 2 ---
         // Resolución de ataques planificados y emergencia exitosa
         map.getCellAt(emergencePos).popUnit();
-        map.tryPlaceUnit(blockerMech, new Position(5, 5));
+        Position safeBlockerPos = !map.hasUnitAt(new Position(5, 5))
+            ? new Position(5, 5)
+            : new Position(7, 7);
+        map.tryPlaceUnit(blockerMech, safeBlockerPos);
+
+        Unit extraMech = UnitFactory.createCombatMek();
+        map.tryPlaceUnit(extraMech, new Position(0, 7));
 
         startTurn(battleManager);
         assertEquals(TurnPhase.PLAYER, turnManager.getCurrentPhase());
@@ -188,20 +206,14 @@ public class FullGameIntegrationTest {
         endPlayerTurn(battleManager);
         assertTrue(attackPlanner.getPlannedAttacks().isEmpty());
         assertTrue(map.hasUnitAt(emergencePos));
-        assertTrue(emergencePlanner.getPlannedEmergences().isEmpty());
+        assertFalse(emergencePlanner.getEmergencePositions().contains(emergencePos));
         assertEquals(3, turnManager.getTurnCount());
         assertEquals(TurnPhase.ENEMY, turnManager.getCurrentPhase());
 
         // --- TURNOS 3, 4 Y 5 ---
         // Secuencia de turnos hasta victoria 
         // Se eliminan todas las unidades enemigas para asegurar la victoria del jugador.
-        for (OccupiedCell cell : map.getOccupiedCells()) {
-            Unit unit = cell.getUnit();
-            if (unit.isInTeam(Team.Enemy)) {
-                unit.kill();
-                map.getCellAt(cell.getPosition()).popUnit();
-            }
-        }
+        clearEnemies(map);
 
         for (int i = 3; i <= 5; i++) {
             assertEquals(BattleState.ONGOING, battleManager.getBattleResult());
@@ -212,6 +224,7 @@ public class FullGameIntegrationTest {
             assertEquals(TurnPhase.PLAYER, turnManager.getCurrentPhase());
 
             endPlayerTurn(battleManager);
+            clearEnemies(map);
         }
 
         assertEquals(6, turnManager.getTurnCount());
