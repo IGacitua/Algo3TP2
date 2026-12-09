@@ -114,6 +114,10 @@ public class GameMap implements Observer<UnitData> {
 
     public void pushUnit(Position unitPosition, OrthogonalDirection direction) throws PositionOutOfBoundsException {
         Cell fromCell = getCellAt(unitPosition);
+        if (!fromCell.hasUnit()) {
+            return;
+        }
+
         Cell toCell = getCellAt(unitPosition.getAdjacent(direction));
 
         if (!fromCell.moveUnit(toCell, true, 0)) {
