@@ -22,6 +22,7 @@ public class PlayerActionController implements Observer<Integer> {
     private Position selectedOrigin;
     private BoardDisplay boardDisplay;
     private List<Position> movementPositions = new ArrayList<>();
+    private List<Position> attackPositions = new ArrayList<>();
 
     public PlayerActionController(BattleManager battleManager,
                                   InfoPane infoPane) {
@@ -31,19 +32,19 @@ public class PlayerActionController implements Observer<Integer> {
         battleManager.getTurnManager().addObserver(this);
     }
 
-    public void selectUnit(Unit unit, Position origin) {
+    private boolean selectUnit(Unit unit, Position origin) {
         if (!isPlayerTurn() || unit == null) {
-            return;
+            return false;
         }
 
         if (!unit.isInTeam(Team.Player) || !unit.isAlive()) {
-            return;
+            return false;
         }
 
         PlayerBehavior behavior = findPlayerBehavior(unit);
 
         if (behavior == null) {
-            return;
+            return false;
         }
 
         this.selectedUnit = unit;
@@ -52,7 +53,7 @@ public class PlayerActionController implements Observer<Integer> {
 
         infoPane.selectUnit(unit);
 
-        showMovementPositions();
+        return true;
     }
 
     private PlayerBehavior findPlayerBehavior(Unit unit) {
@@ -82,6 +83,7 @@ public class PlayerActionController implements Observer<Integer> {
         }
 
         movementPositions.clear();
+        attackPositions.clear();
     }
 
     @Override
@@ -94,6 +96,8 @@ public class PlayerActionController implements Observer<Integer> {
     }
 
     private void showMovementPositions() {
+        attackPositions.clear();
+
         movementPositions = new ArrayList<>();
 
         if (selectedBehavior.canMove()) {
@@ -112,10 +116,22 @@ public class PlayerActionController implements Observer<Integer> {
             return;
         }
 
-        if (movementPositions.contains(position)) {
+        if (attackPositions.contains(position)) {
+            attackSelectedUnit(position);
+        } else if (movementPositions.contains(position)) {
             moveSelectedUnit(position);
-        } else {
-            selectUnit(unit, position);
+        } else if (selectUnit(unit, position)) {
+            showMovementPositions();
+        }
+    }
+
+    public void handleRightClick(Unit unit, Position position) {
+        if (!isPlayerTurn()) {
+            return;
+        }
+
+        if (selectUnit(unit, position)) {
+            showAttackPositions();
         }
     }
 
@@ -143,5 +159,49 @@ public class PlayerActionController implements Observer<Integer> {
 
         showMovementPositions();
         infoPane.refreshUndoButton();
+    }
+
+    private void showAttackPositions() {
+        movementPositions.clear();
+        attackPositions = new ArrayList<>();
+
+        if (selectedBehavior.canAttack()
+                && battleManager.getBattleMap()
+                .getCellAt(selectedOrigin)
+                .hasUnitThatCanAttack()) {
+
+            attackPositions = selectedUnit.getTargetablePositions(
+                    battleManager.getBattleMap(),
+                    selectedOrigin,
+                    null
+            );
+        }
+
+        boardDisplay.highlightPositions(attackPositions, true);
+    }
+
+    private void attackSelectedUnit(Position target) {
+        if (selectedBehavior == null
+                || !selectedBehavior.canAttack()) {
+            return;
+        }
+
+        if (battleManager.getBattleMap()
+                .getCellAt(selectedOrigin).peekUnit() != selectedUnit) {
+            clearSelection();
+            return;
+        }
+
+        UnitAction action = selectedUnit.getAttackAction(
+                selectedOrigin,
+                target
+        );
+
+        selectedBehavior.executeAction(
+                action,
+                battleManager.getBattleMap()
+        );
+
+        clearSelection();
     }
 }

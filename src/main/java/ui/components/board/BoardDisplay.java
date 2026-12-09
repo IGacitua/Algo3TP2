@@ -60,12 +60,16 @@ public class BoardDisplay extends Pane {
     }
 
     public void highlightPositions(List<Position> positions) {
+        highlightPositions(positions, false);
+    }
+
+    public void highlightPositions(List<Position> positions, boolean attack) {
         for (BoardCell[] row : cells) {
             for (BoardCell cell : row) {
                 boolean highlighted = positions.stream()
                         .anyMatch(cell::hasPosition);
 
-                cell.setHighlighted(highlighted);
+                cell.setHighlighted(highlighted, attack);
             }
         }
     }
