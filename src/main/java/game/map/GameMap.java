@@ -6,12 +6,13 @@ import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
 import game.position.direction.*;
 import game.units.Unit;
+import game.utils.observer.Observer;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-public class GameMap {
+public class GameMap implements Observer<Unit> {
 
     private static final int COLISSION_DAMAGE = 1;
     private static final OrthogonalDirection[] DIRECTIONS = {new North(), new South(), new East(), new West()};
@@ -65,6 +66,7 @@ public class GameMap {
     }
 
     public boolean tryPlaceUnit(Unit unit, Position position) throws PositionOutOfBoundsException {
+        unit.addObserver(this);
         return getCellAt(position).tryPlaceUnit(unit, false);
     }
 
@@ -171,5 +173,23 @@ public class GameMap {
         return grid.getOccupiedCells(condition);
     }
 
+    @Override
+    public void notify(Unit data) {
+        if (data.isAlive()) {
+            return;
+        }
 
+        List<OccupiedCell> cellWithUnit = getOccupiedCells(unit -> unit == data);
+
+        if (cellWithUnit.isEmpty()) {
+            return;
+        }
+
+        if (cellWithUnit.size() > 1) {
+            throw new IllegalStateException("A unit should only occupy one cell at a time.");
+        }
+
+        Cell cell = getCellAt(cellWithUnit.get(0).getPosition());
+        cell.popUnit();
+    }
 }

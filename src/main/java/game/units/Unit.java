@@ -10,12 +10,13 @@ import game.units.actions.UnitAction;
 import game.units.behavior.Behavior;
 import game.units.movement.Movement;
 import game.units.weapons.Weapon;
+import game.utils.observer.Observable;
 import game.utils.observer.Observer;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class Unit {
+public class Unit extends Observable<Unit> {
     private final String label;
     private final Health health;
     private final Movement movement;
@@ -85,6 +86,7 @@ public class Unit {
                 : amount * 2;
 
         health.receiveDamage(effectiveDamage);
+        notifyObservers(this);
     }
 
     public boolean isDamaged() {
