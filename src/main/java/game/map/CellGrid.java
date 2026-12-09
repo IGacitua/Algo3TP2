@@ -74,25 +74,24 @@ public class CellGrid {
     }
 
     public List<OccupiedCell> getOccupiedCells() {
-        List<OccupiedCell> result = new ArrayList<>();
-        for (int x = 0; x < matrix.length; x++) {
-            for (int y = 0; y < matrix[x].length; y++) {
-                Cell cell = matrix[x][y];
-                if (cell.hasUnit()) {
-                    result.add(new OccupiedCell(new Position(x, y), cell.peekUnit()));
-                }
-            }
-        }
-        return result;
+        return getOccupiedCells(unit -> true);
     }
 
     public List<OccupiedCell> getOccupiedCells(Predicate<Unit> condition) {
         List<OccupiedCell> result = new ArrayList<>();
+        for (Position pos : getPositions(cell -> cell.hasUnit(condition))) {
+            result.add(new OccupiedCell(pos, getCell(pos).peekUnit()));
+        }
+        return result;
+    }
+
+    public List<Position> getPositions(Predicate<Cell> requirement) {
+        List<Position> result = new ArrayList<>();
         for (int x = 0; x < matrix.length; x++) {
             for (int y = 0; y < matrix[x].length; y++) {
                 Cell cell = matrix[x][y];
-                if (cell.hasUnit(condition)) {
-                    result.add(new OccupiedCell(new Position(x, y), cell.peekUnit()));
+                if (requirement.test(cell)) {
+                    result.add(new Position(x, y));
                 }
             }
         }

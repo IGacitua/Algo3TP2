@@ -174,6 +174,11 @@ public class GameMap implements Observer<UnitData> {
         return grid.getOccupiedCells(condition);
     }
 
+    public List<Position> getAvailablePositions(Unit unit) {
+        return grid.getPositions(
+            cell -> !cell.hasUnit() && cell.canPlaceUnit(unit, false));
+    }
+
     @Override
     public void notify(UnitData data) {
         if (data.isAlive()) {
