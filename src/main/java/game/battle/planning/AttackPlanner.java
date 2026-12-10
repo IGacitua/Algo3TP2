@@ -5,24 +5,54 @@ import game.map.OccupiedCell;
 import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
 import game.units.Unit;
+import game.units.UnitData;
+import game.utils.observer.Observable;
+import game.utils.observer.Observer;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 
-public class AttackPlanner {
-    private final Collection<PlannedAttack> plannedAttacks = new ArrayList<>();
+public class AttackPlanner extends Observable<List<PlannedAttack>> implements Observer<UnitData> {
+    private final List<PlannedAttack> plannedAttacks = new ArrayList<>();
+    private final Collection<Unit> observedUnits = new HashSet<>(); // To ensure we subscribe only once
 
     public void announceAttack(PlannedAttack attack) {
-        if (attack != null) {
-            plannedAttacks.add(attack);
+        if (attack == null) {
+            return;
+        }
+
+        plannedAttacks.add(attack);
+
+        Unit attacker = attack.getAttacker();
+        if (observedUnits.add(attacker)) {
+            attacker.addObserver(this);
+        }
+
+        notifyObservers(getPlannedAttacks());
+    }
+
+    @Override
+    public void notify(UnitData data) {
+        if (data.isAlive()) {
+            return;
+        }
+
+        boolean removed = plannedAttacks.removeIf(attack -> data.isSameUnit(attack.getAttacker()));
+        if (removed) {
+            notifyObservers(getPlannedAttacks());
         }
     }
 
     public void resolveAll(GameMap map) throws PositionOutOfBoundsException {
         List<OccupiedCell> occupiedCells = map.getOccupiedCells();
+        
+        for (PlannedAttack attack : new ArrayList<>(plannedAttacks)) {
+            if (!attack.shouldResolve()) {
+                continue;
+            }
 
-        for (PlannedAttack attack : plannedAttacks) {
             Position currentPosition = findUnitPosition(attack.getAttacker(), occupiedCells);
             try {
                 attack.executeFrom(currentPosition, map);
@@ -30,7 +60,9 @@ public class AttackPlanner {
                 // Ignore attacks that go out of bounds.
             }
         }
+
         plannedAttacks.clear();
+        notifyObservers(getPlannedAttacks());
     }
 
     public List<PlannedAttack> getPlannedAttacks() {
@@ -48,22 +80,19 @@ public class AttackPlanner {
 
     public List<Position> getThreatenedPositions(GameMap map) {
         List<Position> positions = new ArrayList<>();
+        List<OccupiedCell> occupiedCells = map.getOccupiedCells();
 
         for (PlannedAttack attack : plannedAttacks) {
-            if (attack.getAttacker().isAlive()) {
-                Position currentPosition = findUnitPosition(
-                        attack.getAttacker(),
-                        map.getOccupiedCells()
-                );
+            if (!attack.shouldResolve()) {
+                continue;
+            }
 
-                if (currentPosition != null) {
-                    Position target = attack.getTargetFrom(currentPosition);
-                    positions.add(target);
-                }
+            Position currentPosition = findUnitPosition(attack.getAttacker(), occupiedCells);
+            if (currentPosition != null) {
+                positions.add(attack.getTargetFrom(currentPosition));
             }
         }
 
         return positions;
     }
-
 }

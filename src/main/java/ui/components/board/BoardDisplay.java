@@ -1,25 +1,31 @@
 package ui.components.board;
 
+import game.battle.planning.AttackPlanner;
+import game.battle.planning.PlannedAttack;
+import game.map.GameMap;
 import game.map.cell.Cell;
+import game.position.Position;
+import game.utils.observer.Observer;
 import javafx.scene.layout.Pane;
 import ui.controls.PlayerActionController;
-import game.position.Position;
+
+import java.util.Collection;
 import java.util.List;
 
-public class BoardDisplay extends Pane {
+public class BoardDisplay extends Pane implements Observer<List<PlannedAttack>> {
 
     private final BoardCell[][] cells;
     private final int rows;
     private final int columns;
+    private final AttackPlanner attackPlanner;
+    private final GameMap map;
 
-    /**
-     * The matrix is indexed as cells[row][column].
-     */
-    public BoardDisplay(Cell[][] board,
-                        PlayerActionController controller) {
+    public BoardDisplay(Cell[][] board, PlayerActionController controller, AttackPlanner attackPlanner, GameMap map) {
         this.rows = board.length;
         this.columns = rows == 0 ? 0 : board[0].length;
         this.cells = new BoardCell[rows][columns];
+        this.attackPlanner = attackPlanner;
+        this.map = map;
 
         setMinSize(0, 0);
         setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
@@ -34,6 +40,14 @@ public class BoardDisplay extends Pane {
                 getChildren().add(boardCell);
             }
         }
+
+        attackPlanner.addObserver(this);
+        showThreatenedPositions(attackPlanner.getThreatenedPositions(map)); // initial sync
+    }
+
+    @Override
+    public void notify(List<PlannedAttack> plannedAttacks) {
+        showThreatenedPositions(attackPlanner.getThreatenedPositions(map));
     }
 
     @Override
@@ -59,11 +73,11 @@ public class BoardDisplay extends Pane {
         }
     }
 
-    public void highlightPositions(List<Position> positions) {
+    public void highlightPositions(Collection<Position> positions) {
         highlightPositions(positions, false);
     }
 
-    public void highlightPositions(List<Position> positions, boolean attack) {
+    public void highlightPositions(Collection<Position> positions, boolean attack) {
         for (BoardCell[] row : cells) {
             for (BoardCell cell : row) {
                 boolean highlighted = positions.stream()
@@ -74,7 +88,7 @@ public class BoardDisplay extends Pane {
         }
     }
 
-    public void showThreatenedPositions(List<Position> positions) {
+    public void showThreatenedPositions(Collection<Position> positions) {
         for (BoardCell[] row : cells) {
             for (BoardCell cell : row) {
                 boolean threatened = positions.stream()
@@ -85,10 +99,11 @@ public class BoardDisplay extends Pane {
         }
     }
 
-    public void showEmergencePositions(List<Position> positions) {
+    public void showEmergencePositions(Collection<Position> positions) {
         for (BoardCell[] row : cells) {
             for (BoardCell cell : row) {
-                boolean emergence = positions.stream()
+                boolean emergence = positions
+                        .stream()
                         .anyMatch(cell::hasPosition);
 
                 cell.setEmergence(emergence);

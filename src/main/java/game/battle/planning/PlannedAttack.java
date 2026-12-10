@@ -18,6 +18,10 @@ public class PlannedAttack {
         this.dy = target.getY() - origin.getY();
     }
 
+    public boolean shouldResolve() {
+        return this.attacker.isAlive();
+    }
+
     public Unit getAttacker() {
         return attacker;
     }

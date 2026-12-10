@@ -5,14 +5,14 @@ import game.map.cell.CellData;
 import game.position.Position;
 import game.units.Unit;
 import game.utils.observer.Observer;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Label;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import ui.components.atoms.EmergenceIndicator;
+import ui.components.atoms.ThreatIndicator;
 import ui.controls.PlayerActionController;
 
 public class BoardCell extends StackPane implements Observer<CellData> {
@@ -23,12 +23,14 @@ public class BoardCell extends StackPane implements Observer<CellData> {
     private static final Color ATTACK_COLOR = Color.RED;
 
     private final Position position;
-    private final Rectangle background = new Rectangle();
-    private final Label threatIndicator = new Label("!");
-    private final Label emergenceIndicator = new Label("E");
-    private final VBox content = new VBox(4);
 
+    private final ThreatIndicator threatIndicator = new ThreatIndicator();
+    private final EmergenceIndicator emergenceIndicator = new EmergenceIndicator();
+
+    private final Rectangle background = new Rectangle();
+    private final VBox content = new VBox(4);
     private double size;
+
     private Unit currentUnit;
 
     public BoardCell(Cell cell, double size) {
@@ -40,15 +42,20 @@ public class BoardCell extends StackPane implements Observer<CellData> {
         content.setAlignment(Pos.CENTER);
         content.setPickOnBounds(false);
 
-        configureThreatIndicator();
-        configureEmergenceIndicator();
-
         getChildren().addAll(background, content, threatIndicator, emergenceIndicator);
 
         applySize(size);
         updateColor(cell.getColorHex());
         showUnit(cell.peekUnit());
         cell.addObserver(this);
+    }
+
+    public void setThreatened(boolean threatened) {
+        threatIndicator.setActive(threatened);
+    }
+
+    public void setEmergence(boolean emerging) {
+        emergenceIndicator.setActive(emerging);
     }
 
     public void setCellSize(double newSize) {
@@ -86,8 +93,7 @@ public class BoardCell extends StackPane implements Observer<CellData> {
         background.setFill(Color.web(colorHex));
     }
 
-    public void connectController(PlayerActionController controller,
-                                  Position position) {
+    public void connectController(PlayerActionController controller, Position position) {
         setOnMouseClicked(event -> {
             if (event.getButton() == MouseButton.PRIMARY) {
                 controller.handleLeftClick(currentUnit, position);
@@ -95,10 +101,6 @@ public class BoardCell extends StackPane implements Observer<CellData> {
                 controller.handleRightClick(currentUnit, position);
             }
         });
-    }
-
-    public void setHighlighted(boolean highlighted) {
-        setHighlighted(highlighted, false);
     }
 
     public void setHighlighted(boolean highlighted, boolean attack) {
@@ -113,47 +115,5 @@ public class BoardCell extends StackPane implements Observer<CellData> {
 
     public boolean hasPosition(Position position) {
         return this.position.equals(position);
-    }
-
-    private void configureThreatIndicator() {
-        threatIndicator.setStyle(
-                "-fx-background-color: orange;"
-                        + "-fx-text-fill: black;"
-                        + "-fx-font-weight: bold;"
-                        + "-fx-font-size: 16px;"
-                        + "-fx-background-radius: 4;"
-                        + "-fx-padding: 2 6 2 6;"
-        );
-
-        threatIndicator.setVisible(false);
-        threatIndicator.setMouseTransparent(true);
-
-        StackPane.setAlignment(threatIndicator, Pos.TOP_RIGHT);
-        StackPane.setMargin(threatIndicator, new Insets(4));
-    }
-
-    public void setThreatened(boolean threatened) {
-        threatIndicator.setVisible(threatened);
-    }
-
-    private void configureEmergenceIndicator() {
-        emergenceIndicator.setStyle(
-                "-fx-background-color: #7B2CBF;"
-                        + "-fx-text-fill: white;"
-                        + "-fx-font-weight: bold;"
-                        + "-fx-font-size: 14px;"
-                        + "-fx-background-radius: 4;"
-                        + "-fx-padding: 2 5 2 5;"
-        );
-
-        emergenceIndicator.setVisible(false);
-        emergenceIndicator.setMouseTransparent(true);
-
-        StackPane.setAlignment(emergenceIndicator, Pos.BOTTOM_RIGHT);
-        StackPane.setMargin(emergenceIndicator, new Insets(4));
-    }
-    
-    public void setEmergence(boolean emerging) {
-        emergenceIndicator.setVisible(emerging);
     }
 }
