@@ -16,7 +16,7 @@ public abstract class LineWeapon implements Weapon {
         OrthogonalDirection fireDirection = origin.getDirectionTo(target);
         return fireAlongLine(map, origin, fireDirection);
     }
-    
+
     @Override
     public List<Position> getTargetablePositions(GameMap map, Position origin) {
         return getTargetablePositions(map, origin, null);
@@ -36,11 +36,10 @@ public abstract class LineWeapon implements Weapon {
     }
 
     protected boolean fireAlongLine(GameMap map, Position origin, OrthogonalDirection fireDirection) {
-        Position current = origin.getAdjacent(fireDirection);
-        Position found = map.findFirstObstacle(current, fireDirection);
+        Position found = map.findFirstObstacle(origin, fireDirection);
 
         if (found == null) {
-            return false; // TODO: Cambiar a que devuelva una excepción y hacer try/catch
+            return false;
         }
 
         onHit(map, found, fireDirection);

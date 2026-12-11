@@ -67,12 +67,6 @@ public class CellGrid {
         return matrix[x][y];
     }
 
-    public void replaceCell(Position position, Cell newCell) throws PositionOutOfBoundsException {
-        Cell oldCell = getCell(position);
-        oldCell.moveUnit(newCell, true, 0);
-        matrix[position.getX()][position.getY()] = newCell;
-    }
-
     public List<OccupiedCell> getOccupiedCells() {
         return getOccupiedCells(unit -> true);
     }
@@ -121,7 +115,7 @@ public class CellGrid {
         }
         return graph.findNearest(center, p -> requirement.test(getCell(p)))
                 .map(Graph.SearchResult::getValue)
-                .orElse(center); // TODO: Ver requerimientos de uso de este mensaje. Quizá sea ideal retornar null, o Inf,Inf, o lanzar excepción.
+                .orElse(center);
     }
 
     public double getDistanceToNearestCell(Position center, Predicate<Cell> requirement) {
