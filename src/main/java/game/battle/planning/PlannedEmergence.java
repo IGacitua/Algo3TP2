@@ -29,6 +29,7 @@ public class PlannedEmergence {
             map.attackCell(this.position, BLOCK_DAMAGE);
             return false;
         }
+        
         return map.tryPlaceUnit(this.vek, this.position);
     }
 

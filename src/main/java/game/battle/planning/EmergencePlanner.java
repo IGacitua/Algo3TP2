@@ -1,7 +1,6 @@
 package game.battle.planning;
 
 import game.map.GameMap;
-import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
 import game.units.Unit;
 import game.units.UnitFactory;
@@ -23,7 +22,7 @@ public class EmergencePlanner {
         return List.copyOf(this.plannedEmergences);
     }
 
-    public void resolveAll(GameMap map) throws PositionOutOfBoundsException {
+    public void resolveAll(GameMap map) {
         Collection<PlannedEmergence> remaining = new ArrayList<>();
         for (PlannedEmergence emergence : this.plannedEmergences) {
             if (!emergence.tryEmerge(map)) {
@@ -34,7 +33,7 @@ public class EmergencePlanner {
         this.plannedEmergences.addAll(remaining);
     }
 
-    public void planNextEmergence(GameMap map) throws PositionOutOfBoundsException {
+    public void planNextEmergence(GameMap map) {
         Unit nextVek = UnitFactory.createRandomVek();
         List<Position> availablePositions = map.getAvailablePositions(nextVek);
         availablePositions.removeAll(getEmergencePositions());

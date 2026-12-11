@@ -1,16 +1,24 @@
 #
-M M M M M M M M
-M W W W W W W M
-M W W W W W W M
-M G G G G G G M
-M G G G G G G M
-M A A G G B B M
-M A A G B B B M
-M M M M M M M M
+M M G G G G W W G G G G G M M M
+M G G G G G W W W G G G G G M M
+G G G G G G G W W G G G M G G G
+G G G M G G G G G G G M M G G G
+G M M G G G G G G W W G G G G G
+G G G G G G A G G W W W G G G G
+W G G G G G A A G G W W G G M G
+W W G G G G G G G G G G G M M G
+W G G G M G G G G G G G G G G G
+G G G G M G G G W W G G G G G W
+G G G G G G G G W W G G B B G W
+G G G G G G M G G G G G B G G W
+G G G G G G G G G G G G G G B G
+G G G G G G G G G G B G G G G G
+G G G G G G W W G G G G G B G M
+M M G G G G W W G G G G G G M M
 #
-1,3 - M_COM
-1,4 - M_CAN
-2,3 - M_ART
-2,4 - V_HOP
-3,3 - V_FIR
-3,4 - V_HOR
+2,1 - V_HOP
+5,2 - V_FIR
+1,3 - V_HOR
+11,12 - M_COM
+12,13 - M_CAN
+11,11 - M_ART

@@ -14,6 +14,10 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 
+/**
+ * Notifies: When an attack is announced or resolved.
+ * Recieves: When an unit is updated, to remove any planned attacks from that unit if it is dead.
+ */
 public class AttackPlanner extends Observable<List<PlannedAttack>> implements Observer<UnitData> {
     private final List<PlannedAttack> plannedAttacks = new ArrayList<>();
     private final Collection<Unit> observedUnits = new HashSet<>(); // To ensure we subscribe only once
@@ -33,21 +37,9 @@ public class AttackPlanner extends Observable<List<PlannedAttack>> implements Ob
         notifyObservers(getPlannedAttacks());
     }
 
-    @Override
-    public void notify(UnitData data) {
-        if (data.isAlive()) {
-            return;
-        }
-
-        boolean removed = plannedAttacks.removeIf(attack -> data.isSameUnit(attack.getAttacker()));
-        if (removed) {
-            notifyObservers(getPlannedAttacks());
-        }
-    }
-
-    public void resolveAll(GameMap map) throws PositionOutOfBoundsException {
+    public void resolveAll(GameMap map) {
         List<OccupiedCell> occupiedCells = map.getOccupiedCells();
-        
+
         for (PlannedAttack attack : new ArrayList<>(plannedAttacks)) {
             if (!attack.shouldResolve()) {
                 continue;
@@ -65,10 +57,6 @@ public class AttackPlanner extends Observable<List<PlannedAttack>> implements Ob
         notifyObservers(getPlannedAttacks());
     }
 
-    public List<PlannedAttack> getPlannedAttacks() {
-        return List.copyOf(plannedAttacks);
-    }
-
     private Position findUnitPosition(Unit targetUnit, Iterable<OccupiedCell> occupiedCells) {
         for (OccupiedCell cell : occupiedCells) {
             if (cell.getUnit().equals(targetUnit)) {
@@ -76,6 +64,10 @@ public class AttackPlanner extends Observable<List<PlannedAttack>> implements Ob
             }
         }
         return null;
+    }
+
+    public List<PlannedAttack> getPlannedAttacks() {
+        return List.copyOf(plannedAttacks);
     }
 
     public List<Position> getThreatenedPositions(GameMap map) {
@@ -94,5 +86,17 @@ public class AttackPlanner extends Observable<List<PlannedAttack>> implements Ob
         }
 
         return positions;
+    }
+
+    @Override
+    public void notify(UnitData data) {
+        if (data.isAlive()) {
+            return;
+        }
+
+        boolean removed = plannedAttacks.removeIf(attack -> data.isSameUnit(attack.getAttacker()));
+        if (removed) {
+            notifyObservers(getPlannedAttacks());
+        }
     }
 }

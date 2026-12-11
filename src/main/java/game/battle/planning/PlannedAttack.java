@@ -1,7 +1,6 @@
 package game.battle.planning;
 
 import game.map.GameMap;
-import game.map.exceptions.PositionOutOfBoundsException;
 import game.position.Position;
 import game.units.Unit;
 
@@ -30,8 +29,7 @@ public class PlannedAttack {
         return this.origin;
     }
 
-    public void executeFrom(Position currentPosition, GameMap map)
-            throws PositionOutOfBoundsException {
+    public void executeFrom(Position currentPosition, GameMap map) {
 
         if (!attacker.isAlive() || currentPosition == null) {
             return;
@@ -39,8 +37,7 @@ public class PlannedAttack {
 
         Position currentTarget = getTargetFrom(currentPosition);
 
-        attacker.getAttackAction(currentPosition, currentTarget)
-                .tryExecute(map);
+        attacker.getAttackAction(currentPosition, currentTarget).tryExecute(map);
     }
 
     public Position getTargetFrom(Position currentPosition) {
