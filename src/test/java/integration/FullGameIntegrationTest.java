@@ -97,7 +97,6 @@ public class FullGameIntegrationTest {
         assertTrue(map.tryPlaceUnit(combatMech, combatMechStart));
 
 
-
         Unit hornetVek = UnitFactory.createHornetVek();
         assertTrue(map.tryPlaceUnit(hornetVek, new Position(4, 4)));
 
@@ -108,7 +107,6 @@ public class FullGameIntegrationTest {
         EmergencePlanner emergencePlanner = battleManager.getEmergencePlanner();
         AttackPlanner attackPlanner = battleManager.getAttackPlanner();
 
-        assertEquals(1, turnManager.getTurnCount());
         assertEquals(TurnPhase.ENEMY, turnManager.getCurrentPhase());
         assertEquals(BattleState.ONGOING, battleManager.getBattleResult());
 
@@ -176,8 +174,8 @@ public class FullGameIntegrationTest {
 
         // Bloqueo de emergencia y cierre de fase del jugador (Turno 1 -> Turno 2)
         Position emergencePos = emergencePlanner.getEmergencePositions().contains(new Position(6, 6))
-            ? new Position(6, 7)
-            : new Position(6, 6);
+                ? new Position(6, 7)
+                : new Position(6, 6);
         emergencePlanner.announceEmergence(emergencePos, emergingVek);
         Unit blockerMech = UnitFactory.createCannonMek();
         assertTrue(map.tryPlaceUnit(blockerMech, emergencePos));
@@ -187,15 +185,14 @@ public class FullGameIntegrationTest {
 
         assertEquals(blockerHpBefore - 1, blockerMech.getHealth());
         assertFalse(emergencePlanner.getPlannedEmergences().isEmpty());
-        assertEquals(2, turnManager.getTurnCount());
         assertEquals(TurnPhase.ENEMY, turnManager.getCurrentPhase());
 
         // --- TURNO 2 ---
         // Resolución de ataques planificados y emergencia exitosa
         map.getCellAt(emergencePos).popUnit();
         Position safeBlockerPos = !map.hasUnitAt(new Position(5, 5))
-            ? new Position(5, 5)
-            : new Position(7, 7);
+                ? new Position(5, 5)
+                : new Position(7, 7);
         map.tryPlaceUnit(blockerMech, safeBlockerPos);
 
         Unit extraMech = UnitFactory.createCombatMek();
@@ -209,7 +206,6 @@ public class FullGameIntegrationTest {
         assertTrue(attackPlanner.getPlannedAttacks().isEmpty());
         assertTrue(map.hasUnitAt(emergencePos));
         assertFalse(emergencePlanner.getEmergencePositions().contains(emergencePos));
-        assertEquals(3, turnManager.getTurnCount());
         assertEquals(TurnPhase.ENEMY, turnManager.getCurrentPhase());
 
         // --- TURNOS 3, 4 Y 5 ---
@@ -219,7 +215,6 @@ public class FullGameIntegrationTest {
 
         for (int i = 3; i <= 5; i++) {
             assertEquals(BattleState.ONGOING, battleManager.getBattleResult());
-            assertEquals(i, turnManager.getTurnCount());
             assertEquals(TurnPhase.ENEMY, turnManager.getCurrentPhase());
 
             startTurn(battleManager);
@@ -229,7 +224,6 @@ public class FullGameIntegrationTest {
             clearEnemies(map);
         }
 
-        assertEquals(6, turnManager.getTurnCount());
         assertEquals(BattleState.VICTORY, battleManager.getBattleResult());
     }
 

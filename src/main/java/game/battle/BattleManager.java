@@ -76,7 +76,7 @@ public class BattleManager {
         if (!hasAliveMechs()) {
             return BattleState.DEFEAT;
         }
-        if (this.turnManager.getTurnCount() > MAX_TURNS) {
+        if (this.turnManager.getTurnCount() >= MAX_TURNS) {
             return BattleState.VICTORY;
         }
         return BattleState.ONGOING;

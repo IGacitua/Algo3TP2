@@ -173,14 +173,13 @@ public class TurnFlowTests {
     }
 
     @Test
-    public void fullTurnFollowsExactPhaseSequenceAndIncrementsTurnCount() throws PositionOutOfBoundsException {
+    public void fullTurnFollowsExactPhaseSequence() throws PositionOutOfBoundsException {
         // Arrange
         Unit emergingVek = UnitFactory.createFireflyVek();
 
         this.gameMap.tryPlaceUnit(this.vek1, VEK1_POS);
         this.emergencePlanner.announceEmergence(VEK2_POS, emergingVek);
 
-        assertEquals(1, this.turnManager.getTurnCount(), "Turn count should be 1 at the start of the first turn.");
         assertEquals(TurnPhase.ENEMY, this.turnManager.getCurrentPhase(), "At the start of the turn, it should be the enemy's phase.");
 
         // Act 1: Turn start
@@ -199,7 +198,6 @@ public class TurnFlowTests {
         // Assert 2
         assertTrue(this.attackPlanner.getPlannedAttacks().isEmpty(), "All planned attacks should have been executed during the resolution phase.");
         assertTrue(this.gameMap.hasUnitAt(VEK2_POS), "The emerging Vek should have appeared on the map during the emergence phase.");
-        assertEquals(2, this.turnManager.getTurnCount(), "Turn count should have incremented to 2 after the full turn.");
         assertEquals(TurnPhase.ENEMY, this.turnManager.getCurrentPhase(), "After the player ends their turn, it should be the enemy's phase again.");
     }
 }

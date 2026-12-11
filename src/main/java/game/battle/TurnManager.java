@@ -34,7 +34,7 @@ public class TurnManager extends Observable<Integer> {
         this.attackPlanner = attackPlanner;
         this.emergencePlanner = emergencePlanner;
         this.currentPhase = TurnPhase.ENEMY;
-        this.turnCount = 1;
+        this.turnCount = 0;
     }
 
     public String[] getPhaseNames() {
